@@ -10,7 +10,8 @@ const desk = {
   uploadedPhotoDataUrl: null,
   categoryTouched: false,
   ceremonyStep: 1,
-  editingId: null
+  editingId: null,
+  illusFilter: '全部'
 };
 
 const dom = {
@@ -28,6 +29,7 @@ const dom = {
   previewTitle: document.getElementById('preview-title-caption'),
   illustrationPanel: document.getElementById('illustration-panel'),
   illustrationPicker: document.getElementById('illustration-picker'),
+  illusFilters: document.getElementById('illus-filters'),
   uploadPanel: document.getElementById('upload-panel'),
   dropzone: document.getElementById('photo-dropzone'),
   fileInput: document.getElementById('photo-file-input'),
@@ -78,12 +80,51 @@ function syncMedia() {
   dom.uploadPanel.hidden = !upload;
 }
 
+function visibleIllustrations() {
+  return [...dom.illustrationPicker.querySelectorAll('.illus-option')].filter((btn) => !btn.closest('[hidden]'));
+}
+
 function renderPicker() {
-  dom.illustrationPicker.querySelectorAll('.illus-option').forEach((btn) => {
-    const selected = btn.id === `illus-opt-${desk.selectedIllustrationId}`;
-    btn.classList.toggle('is-selected', selected);
-    btn.setAttribute('aria-checked', selected ? 'true' : 'false');
+  const buttons = [...dom.illustrationPicker.querySelectorAll('.illus-option')];
+  const selected = document.getElementById(`illus-opt-${desk.selectedIllustrationId}`);
+  const visible = visibleIllustrations();
+  const tabTarget = selected && !selected.closest('[hidden]') ? selected : visible[0];
+  buttons.forEach((btn) => {
+    const on = btn === selected;
+    btn.classList.toggle('is-selected', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    btn.tabIndex = btn === tabTarget ? 0 : -1;
   });
+}
+
+function selectIllustration(illus, options = {}) {
+  desk.selectedIllustrationId = illus.id;
+  desk.mediaMode = 'illustration';
+  if (!desk.categoryTouched && !desk.editingId && illus.category) dom.category.value = illus.category;
+  syncMedia();
+  renderPicker();
+  renderPreview();
+  if (!options.focus) return;
+  const btn = document.getElementById(`illus-opt-${illus.id}`);
+  if (!btn) return;
+  btn.focus({ preventScroll: true });
+  btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function applyIllusFilter() {
+  const filtering = desk.illusFilter !== '全部';
+  dom.illustrationPicker.querySelectorAll('.illus-group').forEach((group) => {
+    group.hidden = filtering && group.dataset.illusCat !== desk.illusFilter;
+  });
+  dom.illustrationPicker.querySelectorAll('.illus-group-label').forEach((label) => {
+    label.hidden = filtering;
+  });
+  dom.illusFilters.querySelectorAll('.illus-filter-btn').forEach((btn) => {
+    const on = btn.dataset.illusFilter === desk.illusFilter;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  renderPicker();
 }
 
 function renderPreview() {
@@ -250,6 +291,7 @@ function resetForm() {
   desk.selectedIllustrationId = Catalog.ILLUSTRATIONS[0].id;
   desk.categoryTouched = false;
   desk.ceremonyStep = 1;
+  desk.illusFilter = '全部';
   dom.form.reset();
   dom.category.value = Catalog.ILLUSTRATIONS[0].category || '器物';
   dom.startYear.value = String(Math.max(1950, CURRENT_YEAR - 4));
@@ -264,7 +306,7 @@ function resetForm() {
   dom.error.textContent = '';
   clearInvalid();
   syncMedia();
-  renderPicker();
+  applyIllusFilter();
   renderPreview();
   updateDuration();
   updateCounts();
@@ -276,6 +318,7 @@ function beginEdit(exhibit) {
   desk.editingId = exhibit.id;
   desk.categoryTouched = true;
   desk.selectedIllustrationId = exhibit.illustrationId;
+  desk.illusFilter = Catalog.getIllustrationById(exhibit.illustrationId).category || '全部';
   desk.uploadedPhotoDataUrl = exhibit.photoDataUrl || null;
   desk.mediaMode = exhibit.photoDataUrl ? 'upload' : 'illustration';
   dom.name.value = exhibit.name;
@@ -294,7 +337,7 @@ function beginEdit(exhibit) {
   dom.error.textContent = '';
   clearInvalid();
   syncMedia();
-  renderPicker();
+  applyIllusFilter();
   renderPreview();
   updateDuration();
   updateCounts();
@@ -438,29 +481,84 @@ async function handlePhoto(file) {
   }
 }
 
+function fillCategories() {
+  const current = dom.category.value;
+  dom.category.replaceChildren();
+  Catalog.CATEGORIES.filter((cat) => cat !== '全部').forEach((cat) => {
+    const option = document.createElement('option');
+    option.value = cat;
+    option.textContent = cat;
+    dom.category.appendChild(option);
+  });
+  dom.category.value = Catalog.CATEGORIES.includes(current) ? current : Catalog.CATEGORIES[1];
+}
+
 function bootForm() {
+  fillCategories();
   dom.endYear.value = String(CURRENT_YEAR);
   dom.startYear.value = String(Math.max(1950, CURRENT_YEAR - 4));
   updateDuration();
   updateCounts();
-  Catalog.ILLUSTRATIONS.forEach((illus) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'illus-option' + (illus.id === desk.selectedIllustrationId ? ' is-selected' : '');
-    btn.id = `illus-opt-${illus.id}`;
-    btn.setAttribute('role', 'radio');
-    btn.setAttribute('aria-checked', illus.id === desk.selectedIllustrationId ? 'true' : 'false');
-    btn.innerHTML = `${illus.svg}<span>${escapeHtml(illus.name)}</span>`;
-    btn.addEventListener('click', () => {
-      desk.selectedIllustrationId = illus.id;
-      desk.mediaMode = 'illustration';
-      if (!desk.categoryTouched && !desk.editingId && illus.category) dom.category.value = illus.category;
-      syncMedia();
-      renderPicker();
-      renderPreview();
+  const illusCategories = Catalog.CATEGORIES.filter((cat) => cat === '全部' || Catalog.ILLUSTRATIONS.some((item) => item.category === cat));
+  illusCategories.forEach((cat) => {
+    const count = cat === '全部' ? Catalog.ILLUSTRATIONS.length : Catalog.ILLUSTRATIONS.filter((item) => item.category === cat).length;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'illus-filter-btn' + (cat === desk.illusFilter ? ' is-active' : '');
+    chip.dataset.illusFilter = cat;
+    chip.setAttribute('aria-pressed', cat === desk.illusFilter ? 'true' : 'false');
+    chip.innerHTML = `<span>${escapeHtml(cat)}</span><em>${count}</em>`;
+    chip.addEventListener('click', () => {
+      desk.illusFilter = cat;
+      applyIllusFilter();
     });
-    dom.illustrationPicker.appendChild(btn);
+    dom.illusFilters.appendChild(chip);
   });
+  illusCategories.filter((cat) => cat !== '全部').forEach((cat) => {
+    const group = document.createElement('section');
+    group.className = 'illus-group';
+    group.dataset.illusCat = cat;
+    const label = document.createElement('p');
+    label.className = 'illus-group-label';
+    label.textContent = cat;
+    const grid = document.createElement('div');
+    grid.className = 'illus-grid';
+    Catalog.ILLUSTRATIONS.filter((item) => item.category === cat).forEach((illus) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'illus-option';
+      btn.id = `illus-opt-${illus.id}`;
+      btn.setAttribute('role', 'radio');
+      btn.innerHTML = `${illus.svg.replace('<svg ', '<svg aria-hidden="true" ')}<span>${escapeHtml(illus.name)}</span>`;
+      btn.addEventListener('click', () => selectIllustration(illus));
+      grid.appendChild(btn);
+    });
+    group.appendChild(label);
+    group.appendChild(grid);
+    dom.illustrationPicker.appendChild(group);
+  });
+  dom.illustrationPicker.addEventListener('keydown', (event) => {
+    const current = event.target.closest('.illus-option');
+    if (!current) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    const buttons = visibleIllustrations();
+    const index = buttons.indexOf(current);
+    if (index < 0) return;
+    const grid = current.closest('.illus-grid');
+    const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
+    let next = index;
+    if (event.key === 'ArrowRight') next = (index + 1) % buttons.length;
+    if (event.key === 'ArrowLeft') next = (index - 1 + buttons.length) % buttons.length;
+    if (event.key === 'ArrowDown') next = Math.min(buttons.length - 1, index + cols);
+    if (event.key === 'ArrowUp') next = Math.max(0, index - cols);
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = buttons.length - 1;
+    if (next === index) return;
+    event.preventDefault();
+    const illus = Catalog.ILLUSTRATIONS.find((item) => `illus-opt-${item.id}` === buttons[next].id);
+    if (illus) selectIllustration(illus, { focus: true });
+  });
+  renderPicker();
   Catalog.DESTINATIONS.forEach((dest, idx) => {
     const label = document.createElement('label');
     label.className = 'dest-option';

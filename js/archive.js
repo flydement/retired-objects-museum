@@ -18,7 +18,7 @@ let importArmed = false;
 let importTimer = null;
 
 function renderInsights() {
-  const cats = Catalog.CATEGORIES.filter((cat) => cat !== '全部');
+  const cats = Catalog.CATEGORIES.filter((cat) => cat !== '全部' && state.exhibits.some((item) => item.category === cat));
   const total = state.exhibits.length || 1;
   document.getElementById('insight-bars').innerHTML = cats
     .map((cat) => {

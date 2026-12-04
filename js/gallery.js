@@ -98,6 +98,7 @@ function renderTabs() {
   host.innerHTML = '';
   Catalog.CATEGORIES.forEach((cat) => {
     const count = cat === '全部' ? state.exhibits.length : state.exhibits.filter((item) => item.category === cat).length;
+    if (cat !== '全部' && count === 0 && query.cat !== cat) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'category-tab' + (query.cat === cat ? ' is-active' : '');

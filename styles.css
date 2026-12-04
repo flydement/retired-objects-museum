@@ -523,6 +523,10 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
 .feature-plinth[data-category="衣物"] .feature-stage { background-color: #f6e6e0; }
 .feature-plinth[data-category="纸墨"] .feature-stage { background-color: #efe4d2; }
 .feature-plinth[data-category="纪念"] .feature-stage { background-color: #e4ebe4; }
+.feature-plinth[data-category="厨具"] .feature-stage { background-color: #f6efe0; }
+.feature-plinth[data-category="玩具"] .feature-stage { background-color: #f6e4ea; }
+.feature-plinth[data-category="出行"] .feature-stage { background-color: #e6eef3; }
+.feature-plinth[data-category="运动"] .feature-stage { background-color: #e8f0df; }
 
 .feature-stage svg { width: 74%; height: 74%; }
 .feature-stage img { width: 100%; height: 100%; object-fit: cover; }
@@ -905,6 +909,10 @@ html[data-theme="night"] .view-btn.is-active {
 .exhibit-card[data-category="衣物"] .card-stage { background: #f6e6e0; }
 .exhibit-card[data-category="纸墨"] .card-stage { background: #efe4d2; }
 .exhibit-card[data-category="纪念"] .card-stage { background: #e4ebe4; }
+.exhibit-card[data-category="厨具"] .card-stage { background: #f6efe0; }
+.exhibit-card[data-category="玩具"] .card-stage { background: #f6e4ea; }
+.exhibit-card[data-category="出行"] .card-stage { background: #e6eef3; }
+.exhibit-card[data-category="运动"] .card-stage { background: #e8f0df; }
 
 .card-stage svg { width: 78%; height: 78%; transition: transform 480ms var(--ease); }
 .card-stage img {
@@ -1275,9 +1283,64 @@ html[data-theme="night"] .media-switch-btn.is-active {
   color: #1c1915;
 }
 
+.illus-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.illus-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.illus-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.illus-filter-btn em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.illus-filter-btn.is-active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
 .illustration-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: min(440px, 52vh);
+  overflow: auto;
+  padding: 2px 4px 8px 2px;
+}
+
+.illus-group-label {
+  margin: 0 0 6px;
+  color: var(--brass);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+.illus-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -1294,7 +1357,14 @@ html[data-theme="night"] .media-switch-btn.is-active {
 }
 
 .illus-option svg { width: 64px; height: 48px; }
-.illus-option span { font-size: 0.68rem; color: var(--muted); text-align: center; line-height: 1.25; }
+.illus-option span {
+  display: block;
+  max-width: 100%;
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.25;
+}
 .illus-option.is-selected {
   border-color: var(--cinnabar);
   background: var(--paper);
@@ -1573,6 +1643,10 @@ html[data-theme="night"] .media-switch-btn.is-active {
 .bar-fill[data-category="衣物"] { background: #d08978; }
 .bar-fill[data-category="纸墨"] { background: #b08a48; }
 .bar-fill[data-category="纪念"] { background: #7f8f78; }
+.bar-fill[data-category="厨具"] { background: #c4895a; }
+.bar-fill[data-category="玩具"] { background: #c48b9a; }
+.bar-fill[data-category="出行"] { background: #7f93a8; }
+.bar-fill[data-category="运动"] { background: #8aa86a; }
 
 .insight-spotlight {
   margin: 16px 0 0;
@@ -2117,7 +2191,8 @@ html[data-theme="night"] .toast {
   .exhibit-grid { grid-template-columns: 1fr; }
   .form-grid,
   .destination-grid { grid-template-columns: 1fr; }
-  .illustration-picker { grid-template-columns: repeat(4, 1fr); }
+  .illus-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .illustration-picker { max-height: 300px; }
   .tl-card { grid-template-columns: 72px 1fr; }
   .search-kbd { display: none; }
   .section-index { font-size: 2.4rem; }

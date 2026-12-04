@@ -187,7 +187,12 @@
                     <button type="button" class="media-switch-btn is-active" id="mode-illustration-btn" role="tab" aria-selected="true">静物线描</button>
                     <button type="button" class="media-switch-btn" id="mode-upload-btn" role="tab" aria-selected="false">上传照片</button>
                   </div>
-                  <div id="illustration-panel"><div class="illustration-picker" id="illustration-picker" role="radiogroup" aria-label="选择静物线描"></div></div>
+                  <div id="illustration-panel">
+                    <div class="illus-browser">
+                      <div class="illus-filters" id="illus-filters" role="group" aria-label="按品类看线描"></div>
+                      <div class="illustration-picker" id="illustration-picker" role="radiogroup" aria-label="选择静物线描"></div>
+                    </div>
+                  </div>
                   <div id="upload-panel" hidden>
                     <div class="dropzone" id="photo-dropzone" role="button" tabindex="0" aria-label="点击或拖拽上传旧物照片">
                       <p class="dropzone-title">拖拽照片到这里，或点击选取</p>
@@ -215,7 +220,7 @@
                 <div class="field">
                   <label for="input-category" class="field-label"><span>馆藏分类<span class="field-required">*</span></span></label>
                   <select id="input-category" name="category" class="field-select" required>
-                    <option value="器物">器物</option><option value="数码">数码</option><option value="衣物">衣物</option><option value="纸墨">纸墨</option><option value="纪念">纪念</option>
+                    <option value="器物">器物</option><option value="数码">数码</option><option value="衣物">衣物</option><option value="纸墨">纸墨</option><option value="纪念">纪念</option><option value="厨具">厨具</option><option value="玩具">玩具</option><option value="出行">出行</option><option value="运动">运动</option>
                   </select>
                 </div>
                 <div class="field">

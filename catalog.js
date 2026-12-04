@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const CATEGORIES = ['全部', '器物', '数码', '衣物', '纸墨', '纪念'];
+  const CATEGORIES = ['全部', '器物', '数码', '衣物', '纸墨', '纪念', '厨具', '玩具', '出行', '运动'];
 
   const DESTINATIONS = [
     {
@@ -31,7 +31,7 @@
   ];
 
   /**
-   * 8 款定制极简静物线描 SVG 插画
+   * 24 款定制极简静物线描 SVG 插画
    * 统一规格：viewBox="0 0 240 200"，炭墨细线 + 暖宣纸微填 + 朱红/黄铜点睛
    */
   const ILLUSTRATIONS = [
@@ -237,6 +237,303 @@
         <ellipse cx="149" cy="96" rx="18" ry="6" transform="rotate(-19 149 96)" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.2"/>
         <circle cx="150" cy="96" r="4" fill="#B83B28" fill-opacity="0.72"/>
         <line x1="88" y1="154" x2="120" y2="154" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.35"/>
+      </svg>`
+    },
+    {
+      id: 'wired-earphones',
+      name: '旧有线耳机',
+      category: '数码',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="166" rx="72" ry="7" fill="#E8E2D4"/>
+        <path d="M86 92 C78 118, 104 124, 112 142 C120 158, 146 156, 150 140 C154 124, 136 118, 142 100" stroke="#1C1B18" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M142 100 C150 112, 168 116, 174 128" stroke="#1C1B18" stroke-width="1.25" stroke-linecap="round"/>
+        <circle cx="74" cy="84" r="24" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <circle cx="74" cy="84" r="13" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.1"/>
+        <circle cx="74" cy="84" r="4.5" fill="#1C1B18" fill-opacity="0.78"/>
+        <path d="M64 76 A12 12 0 0 1 82 74" stroke="#FCFBF8" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="158" cy="96" r="22" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <circle cx="158" cy="96" r="12" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.1"/>
+        <circle cx="158" cy="96" r="4" fill="#B83B28" fill-opacity="0.85"/>
+        <rect x="168" y="124" width="12" height="24" rx="2" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.2"/>
+        <rect x="170.5" y="146" width="7" height="12" rx="1.2" fill="#9E7B3B"/>
+        <line x1="171" y1="150" x2="177" y2="150" stroke="#1C1B18" stroke-width="0.7" stroke-opacity="0.45"/>
+        <line x1="171" y1="154" x2="177" y2="154" stroke="#1C1B18" stroke-width="0.7" stroke-opacity="0.45"/>
+      </svg>`
+    },
+    {
+      id: 'retired-phone',
+      name: '退役旧手机',
+      category: '数码',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="170" rx="46" ry="7" fill="#E8E2D4"/>
+        <rect x="78" y="28" width="84" height="140" rx="14" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <rect x="86" y="42" width="68" height="96" rx="4" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.05"/>
+        <line x1="108" y1="36" x2="132" y2="36" stroke="#1C1B18" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="120" cy="152" r="8" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.3"/>
+        <circle cx="120" cy="152" r="3" stroke="#9E7B3B" stroke-width="1.1"/>
+        <path d="M96 58 H142 M96 72 H128 M96 86 H136" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.35" stroke-linecap="round"/>
+        <rect x="96" y="100" width="22" height="16" rx="2" fill="#EFEAE0" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.7"/>
+        <path d="M146 42 L154 50 L146 50 Z" fill="#B83B28" fill-opacity="0.8"/>
+        <circle cx="112" cy="108" r="1.3" fill="#9E7B3B"/>
+      </svg>`
+    },
+    {
+      id: 'fountain-pen',
+      name: '漏墨钢笔',
+      category: '纸墨',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="164" rx="70" ry="8" fill="#E8E2D4"/>
+        <g transform="rotate(-32 118 108)">
+          <rect x="28" y="96" width="42" height="26" rx="8" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.5"/>
+          <path d="M40 96 V82 H50" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="66" y="96" width="10" height="26" fill="#9E7B3B"/>
+          <rect x="76" y="99" width="78" height="20" rx="2" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.45"/>
+          <path d="M154 99 L188 109 L154 119 Z" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.4" stroke-linejoin="round"/>
+          <line x1="162" y1="109" x2="182" y2="109" stroke="#1C1B18" stroke-width="0.9"/>
+          <path d="M168 103 L178 109 L168 115" stroke="#1C1B18" stroke-width="0.8" fill="none"/>
+        </g>
+        <path d="M168 132 C176 142, 168 154, 156 150 C162 140, 162 132, 168 132 Z" fill="#B83B28" fill-opacity="0.78"/>
+        <circle cx="154" cy="154" r="2.4" fill="#B83B28" fill-opacity="0.5"/>
+      </svg>`
+    },
+    {
+      id: 'dog-eared-book',
+      name: '卷边旧书',
+      category: '纸墨',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="168" rx="72" ry="7" fill="#E8E2D4"/>
+        <path d="M86 52 H168 V150 H86 Z" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.3"/>
+        <g stroke="#1C1B18" stroke-width="0.75" stroke-opacity="0.45">
+          <line x1="168" y1="64" x2="160" y2="64"/>
+          <line x1="168" y1="74" x2="160" y2="74"/>
+          <line x1="168" y1="84" x2="160" y2="84"/>
+          <line x1="168" y1="94" x2="160" y2="94"/>
+          <line x1="168" y1="104" x2="160" y2="104"/>
+          <line x1="168" y1="114" x2="160" y2="114"/>
+          <line x1="168" y1="124" x2="160" y2="124"/>
+          <line x1="168" y1="134" x2="160" y2="134"/>
+        </g>
+        <path d="M64 44 H150 V146 H64 Z" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <path d="M64 44 H80 V146 H64 Z" fill="#E8DFCE" stroke="#1C1B18" stroke-width="1.3"/>
+        <path d="M124 44 L150 44 L150 70 Z" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M96 44 V112 L104 100 L112 116 L112 58" fill="#B83B28" fill-opacity="0.86"/>
+        <line x1="92" y1="78" x2="132" y2="78" stroke="#1C1B18" stroke-width="1.05" stroke-opacity="0.4"/>
+        <line x1="92" y1="92" x2="136" y2="92" stroke="#9E7B3B" stroke-width="1.25"/>
+        <line x1="92" y1="106" x2="124" y2="106" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.3"/>
+      </svg>`
+    },
+    {
+      id: 'stopped-watch',
+      name: '停走的手表',
+      category: '纪念',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="168" rx="58" ry="7" fill="#E8E2D4"/>
+        <path d="M86 78 C78 78, 70 70, 74 58 C78 46, 96 44, 100 56 L104 74" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M154 78 C162 78, 170 70, 166 58 C162 46, 144 44, 140 56 L136 74" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M92 128 C84 128, 76 138, 80 150 C84 160, 100 162, 106 150 L110 132" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M148 128 C156 128, 164 138, 160 150 C156 160, 140 162, 134 150 L130 132" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.3" stroke-linejoin="round"/>
+        <circle cx="120" cy="104" r="40" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.6"/>
+        <circle cx="120" cy="104" r="34" fill="#F2EDE1" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.45"/>
+        <g stroke="#1C1B18" stroke-width="1.3" stroke-linecap="round">
+          <line x1="120" y1="74" x2="120" y2="80"/>
+          <line x1="120" y1="128" x2="120" y2="134"/>
+          <line x1="90" y1="104" x2="96" y2="104"/>
+          <line x1="144" y1="104" x2="150" y2="104"/>
+        </g>
+        <line x1="120" y1="104" x2="120" y2="86" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="120" y1="104" x2="136" y2="112" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="120" y1="104" x2="108" y2="120" stroke="#B83B28" stroke-width="1.15" stroke-linecap="round"/>
+        <circle cx="120" cy="104" r="2.4" fill="#9E7B3B"/>
+        <rect x="156" y="100" width="8" height="8" rx="1.5" fill="#9E7B3B" stroke="#1C1B18" stroke-width="0.8"/>
+      </svg>`
+    },
+    {
+      id: 'house-key',
+      name: '旧门钥匙',
+      category: '纪念',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="166" rx="64" ry="7" fill="#E8E2D4"/>
+        <circle cx="108" cy="58" r="16" fill="none" stroke="#1C1B18" stroke-width="1.6"/>
+        <circle cx="108" cy="58" r="6" fill="#F2EDE1" stroke="#9E7B3B" stroke-width="1.2"/>
+        <path d="M92 70 L78 96" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="74" cy="104" r="18" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <circle cx="74" cy="104" r="7" fill="none" stroke="#1C1B18" stroke-width="1.2"/>
+        <path d="M88 116 L132 148" stroke="#1C1B18" stroke-width="5" stroke-linecap="round"/>
+        <path d="M88 116 L132 148" stroke="#FCFBF8" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M118 138 L128 132 M124 146 L136 140" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="150" cy="78" r="15" fill="#EFEAE0" stroke="#9E7B3B" stroke-width="1.5"/>
+        <circle cx="150" cy="78" r="5.5" fill="none" stroke="#1C1B18" stroke-width="1.15"/>
+        <path d="M160 90 L196 118" stroke="#1C1B18" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M160 90 L196 118" stroke="#F2EDE1" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M184 108 L194 102 M190 116 L202 110" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'worn-cap',
+      name: '洗旧球帽',
+      category: '衣物',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="118" cy="162" rx="72" ry="7" fill="#E8E2D4"/>
+        <path d="M108 118 C120 104, 168 96, 196 112 C200 116, 196 126, 186 130 C156 142, 122 136, 108 124 Z" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M132 118 C156 112, 180 114, 190 122" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.4"/>
+        <path d="M58 124 C58 72, 146 64, 154 124 Z" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M86 78 C92 104, 96 118, 98 124" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.45"/>
+        <path d="M118 70 C120 98, 122 114, 124 124" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.45"/>
+        <path d="M106 124 H154" stroke="#1C1B18" stroke-width="1.2"/>
+        <circle cx="104" cy="80" r="4" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.2"/>
+        <path d="M70 108 C82 102, 92 108, 96 118" fill="#B83B28" fill-opacity="0.55"/>
+        <path d="M126 112 H176" stroke="#9E7B3B" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'alarm-clock',
+      name: '走慢的闹钟',
+      category: '器物',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="168" rx="62" ry="7" fill="#E8E2D4"/>
+        <circle cx="86" cy="58" r="16" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.45"/>
+        <circle cx="154" cy="58" r="16" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.45"/>
+        <path d="M98 50 C108 40, 132 40, 142 50" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="86" cy="58" r="6" stroke="#9E7B3B" stroke-width="1.1"/>
+        <circle cx="154" cy="58" r="6" stroke="#9E7B3B" stroke-width="1.1"/>
+        <circle cx="120" cy="112" r="46" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.6"/>
+        <circle cx="120" cy="112" r="38" fill="#F2EDE1" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.4"/>
+        <g stroke="#1C1B18" stroke-width="1.4" stroke-linecap="round">
+          <line x1="120" y1="80" x2="120" y2="86"/>
+          <line x1="120" y1="138" x2="120" y2="144"/>
+          <line x1="88" y1="112" x2="94" y2="112"/>
+          <line x1="146" y1="112" x2="152" y2="112"/>
+        </g>
+        <line x1="120" y1="112" x2="120" y2="92" stroke="#1C1B18" stroke-width="1.7" stroke-linecap="round"/>
+        <line x1="120" y1="112" x2="138" y2="122" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="120" cy="112" r="2.6" fill="#B83B28"/>
+        <path d="M86 150 L78 164" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M154 150 L162 164" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M74 164 H90 M150 164 H166" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M154 70 L166 60" stroke="#9E7B3B" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="168" cy="58" r="2" fill="#9E7B3B"/>
+      </svg>`
+    },
+    {
+      id: 'chipped-bowl',
+      name: '缺口汤碗',
+      category: '厨具',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="112" cy="166" rx="62" ry="7" fill="#E8E2D4"/>
+        <path d="M48 92 C48 132, 72 152, 112 152 C152 152, 176 132, 176 92 Z" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <ellipse cx="112" cy="92" rx="64" ry="16" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.5"/>
+        <ellipse cx="112" cy="92" rx="46" ry="10" fill="#EFEAE0" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.45"/>
+        <path d="M158 84 L174 78 L168 96 Z" fill="#FBF7F0" stroke="#B83B28" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M168 118 C188 112, 198 124, 186 138 C176 148, 160 142, 162 130" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.35" stroke-linejoin="round"/>
+        <line x1="176" y1="128" x2="190" y2="134" stroke="#9E7B3B" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'wooden-spatula',
+      name: '旧木锅铲',
+      category: '厨具',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="170" rx="36" ry="7" fill="#E8E2D4"/>
+        <rect x="110" y="28" width="16" height="78" rx="6" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.4"/>
+        <circle cx="118" cy="48" r="3" fill="#9E7B3B"/>
+        <path d="M78 102 H158 C164 102, 168 108, 166 114 L150 156 H86 L70 114 C68 108, 72 102, 78 102 Z" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M146 148 L158 156 L148 158 Z" fill="#B83B28" fill-opacity="0.75"/>
+        <line x1="96" y1="124" x2="140" y2="124" stroke="#1C1B18" stroke-width="0.8" stroke-opacity="0.3"/>
+      </svg>`
+    },
+    {
+      id: 'mended-doll',
+      name: '缝补旧玩偶',
+      category: '玩具',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="168" rx="48" ry="7" fill="#E8E2D4"/>
+        <circle cx="78" cy="62" r="14" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.4"/>
+        <circle cx="162" cy="62" r="14" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.4"/>
+        <path d="M70 58 L74 68 M82 56 L78 66" stroke="#B83B28" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="120" cy="78" r="32" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <circle cx="108" cy="76" r="2.4" fill="#1C1B18"/>
+        <circle cx="132" cy="76" r="3.2" fill="#9E7B3B" stroke="#1C1B18" stroke-width="0.8"/>
+        <path d="M110 90 Q120 96 130 90" stroke="#1C1B18" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <path d="M88 108 H152 C158 108, 162 116, 158 128 L148 158 H92 L82 128 C78 116, 82 108, 88 108 Z" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M86 118 C70 124, 66 140, 78 146" stroke="#1C1B18" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M154 118 C170 124, 174 140, 162 146" stroke="#1C1B18" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M96 128 H144" stroke="#B83B28" stroke-width="1.15" stroke-dasharray="3 2"/>
+      </svg>`
+    },
+    {
+      id: 'faded-blocks',
+      name: '褪色积木',
+      category: '玩具',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="168" rx="70" ry="7" fill="#E8E2D4"/>
+        <rect x="58" y="118" width="124" height="40" rx="3" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.45"/>
+        <rect x="78" y="82" width="96" height="36" rx="3" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.45"/>
+        <rect x="96" y="50" width="64" height="32" rx="3" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.45"/>
+        <path d="M148 50 L160 50 L160 62 Z" fill="#B83B28" fill-opacity="0.8"/>
+        <circle cx="112" cy="66" r="4" stroke="#9E7B3B" stroke-width="1.2"/>
+        <circle cx="108" cy="100" r="3" fill="#1C1B18" fill-opacity="0.2"/>
+        <circle cx="126" cy="100" r="3" fill="#1C1B18" fill-opacity="0.2"/>
+        <line x1="86" y1="138" x2="150" y2="138" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.35"/>
+      </svg>`
+    },
+    {
+      id: 'scuffed-suitcase',
+      name: '磕角旅行箱',
+      category: '出行',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="168" rx="58" ry="7" fill="#E8E2D4"/>
+        <path d="M96 42 H144 V58 H96 Z" fill="none" stroke="#1C1B18" stroke-width="1.5"/>
+        <rect x="64" y="58" width="112" height="100" rx="8" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <line x1="64" y1="92" x2="176" y2="92" stroke="#9E7B3B" stroke-width="1.4"/>
+        <line x1="64" y1="126" x2="176" y2="126" stroke="#1C1B18" stroke-width="0.9" stroke-opacity="0.35"/>
+        <rect x="108" y="104" width="24" height="16" rx="3" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.15"/>
+        <path d="M156 138 L176 138 L176 158 L160 158 Z" fill="#B83B28" fill-opacity="0.72"/>
+        <circle cx="86" cy="160" r="5" fill="#1C1B18" fill-opacity="0.75"/>
+        <circle cx="154" cy="160" r="5" fill="#1C1B18" fill-opacity="0.75"/>
+      </svg>`
+    },
+    {
+      id: 'bicycle-bell',
+      name: '单车铃',
+      category: '出行',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="112" cy="166" rx="58" ry="7" fill="#E8E2D4"/>
+        <path d="M62 118 C62 78, 92 58, 124 58 C156 58, 186 78, 186 118 Z" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <path d="M74 118 C78 92, 98 76, 124 76 C150 76, 170 92, 174 118" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.4"/>
+        <ellipse cx="124" cy="118" rx="62" ry="12" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1.4"/>
+        <circle cx="124" cy="96" r="8" fill="#EFEAE0" stroke="#9E7B3B" stroke-width="1.3"/>
+        <path d="M168 96 H196" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="196" cy="96" r="5" fill="#B83B28" fill-opacity="0.85"/>
+        <path d="M108 132 H92 V154" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M140 132 H156 V154" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      id: 'worn-paddle',
+      name: '旧球拍',
+      category: '运动',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="170" rx="28" ry="6" fill="#E8E2D4"/>
+        <ellipse cx="120" cy="86" rx="52" ry="58" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.5"/>
+        <ellipse cx="120" cy="86" rx="40" ry="46" fill="#F2EDE1" stroke="#1C1B18" stroke-width="1"/>
+        <path d="M96 70 C110 86, 112 104, 98 118 M144 70 C130 86, 128 104, 142 118 M108 58 C120 78, 122 100, 112 124 M132 58 C120 78, 118 100, 128 124" stroke="#1C1B18" stroke-width="0.8" stroke-opacity="0.4" fill="none"/>
+        <rect x="108" y="136" width="24" height="28" rx="4" fill="#EFEAE0" stroke="#1C1B18" stroke-width="1.4"/>
+        <line x1="112" y1="148" x2="128" y2="148" stroke="#9E7B3B" stroke-width="1.2"/>
+        <path d="M156 52 L168 44 L164 64 Z" fill="#B83B28" fill-opacity="0.75"/>
+      </svg>`
+    },
+    {
+      id: 'slack-rope',
+      name: '跳松的绳',
+      category: '运动',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none">
+        <ellipse cx="120" cy="168" rx="78" ry="7" fill="#E8E2D4"/>
+        <rect x="36" y="78" width="18" height="46" rx="6" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.4"/>
+        <rect x="186" y="78" width="18" height="46" rx="6" fill="#FCFBF8" stroke="#1C1B18" stroke-width="1.4"/>
+        <line x1="42" y1="92" x2="48" y2="92" stroke="#9E7B3B" stroke-width="1.2"/>
+        <line x1="192" y1="92" x2="198" y2="92" stroke="#9E7B3B" stroke-width="1.2"/>
+        <path d="M54 96 C80 150, 160 152, 186 96" stroke="#1C1B18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+        <path d="M168 128 C176 124, 182 132, 174 136" stroke="#B83B28" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       </svg>`
     }
   ];
