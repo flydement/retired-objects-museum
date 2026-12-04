@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>馆务 · 旧物退役博物馆</title>
+  <meta name="description" content="查看馆藏气色，导出或恢复只存在这台浏览器里的档案。" />
+  <meta name="theme-color" content="#efe8dc" />
+  <link rel="canonical" href="https://flydement.github.io/retired-objects-museum/archive.html" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F6F1E7'/%3E%3Crect x='5' y='5' width='22' height='22' rx='2' fill='none' stroke='%23C44536' stroke-width='1.6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='13' font-family='serif' fill='%23C44536'%3E退%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('retired_objects_museum_prefs');
+        if (!raw) return;
+        var prefs = JSON.parse(raw);
+        if (prefs.theme === 'night') {
+          document.documentElement.setAttribute('data-theme', 'night');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#10141b');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-page="archive">
+  <a class="skip-link" href="#archive-section">跳到主要内容</a>
+  <div class="site-shell">
+    <header class="site-header" id="site-header">
+      <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+      <div class="container header-inner">
+        <a href="./index.html" class="brand-mark" aria-label="旧物退役博物馆门厅">
+          <span class="brand-seal" aria-hidden="true">退</span>
+          <span class="brand-text">
+            <span class="brand-title">旧物退役博物馆</span>
+            <span class="brand-sub">Museum of Retired Objects</span>
+          </span>
+        </a>
+        <nav class="site-nav" id="site-nav" aria-label="主导航">
+          <a href="./index.html" class="nav-link" data-nav="home">门厅</a>
+          <a href="./gallery.html" class="nav-link" data-nav="gallery">策展厅</a>
+          <a href="./ceremony.html" class="nav-link" data-nav="ceremony">退役仪式</a>
+          <a href="./archive.html" class="nav-link" data-nav="archive">馆务</a>
+          <a href="./ceremony.html" class="nav-link nav-link-cta">登记一件旧物</a>
+        </nav>
+        <div class="header-tools">
+          <span class="open-pill" title="本馆随时可进，无需门票"><i aria-hidden="true"></i>开馆中</span>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">
+            <svg class="theme-ico theme-ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <svg class="theme-ico theme-ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.2v2.2M12 18.6V21M3.2 12h2.2M18.6 12H21M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span class="theme-label">夜间观展</span>
+          </button>
+          <a href="./ceremony.html" class="btn btn-cinnabar btn-sm header-cta">登记旧物</a>
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+            <span class="nav-toggle-bars" aria-hidden="true"></span>
+            <span class="sr-only">打开菜单</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main" id="archive-section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-index" aria-hidden="true">档</div>
+          <div>
+            <p class="section-kicker">Archive Desk</p>
+            <h1 class="section-title">馆务</h1>
+            <p class="section-desc">气色和备份留在这一页。单件旧物的修订和移出，在它自己的展签页完成。</p>
+          </div>
+        </div>
+        <div class="archive-grid">
+          <article class="archive-card">
+            <h2 class="archive-card-title">馆藏气色</h2>
+            <div class="insight-bars" id="insight-bars"></div>
+            <p class="insight-spotlight" id="insight-spotlight"></p>
+          </article>
+          <article class="archive-card">
+            <h2 class="archive-card-title">档案保管</h2>
+            <p class="archive-summary-text" id="archive-summary-text">正在清点馆藏…</p>
+            <div class="archive-actions">
+              <button type="button" class="btn btn-outline" id="btn-export-json">导出馆藏备份</button>
+              <button type="button" class="btn btn-outline" id="btn-import-json">从备份恢复</button>
+              <input type="file" id="import-json-input" accept="application/json,.json" class="sr-only" />
+              <button type="button" class="btn btn-ghost" id="btn-reset-archive">恢复开馆馆藏</button>
+            </div>
+            <p class="archive-fine">备份含你上传的照片、感言与致敬次数。恢复默认馆藏不会关掉夜间观展，也不会抹掉对常设展品的心头标记。</p>
+            <p class="archive-fine"><a href="./gallery.html">去策展厅翻页</a></p>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <p class="footer-motto">物尽其用，温柔道别</p>
+          <p class="footer-visit" id="visit-note">欢迎走进这座馆。</p>
+        </div>
+        <p class="footer-en">Museum of Retired Objects<br />门厅、策展厅、仪式、馆务，各在一页</p>
+      </div>
+    </footer>
+  </div>
+  <button type="button" class="back-top" id="back-top" aria-label="回到页顶">↑</button>
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="noscript">这座馆需要开启 JavaScript，才能陈列展品与办理退役。</p></noscript>
+  <script src="./catalog.js"></script>
+  <script type="module" src="./js/archive.js"></script>
+</body>
+</html>

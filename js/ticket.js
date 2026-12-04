@@ -1,0 +1,484 @@
+/**
+ * 纪念门票画布。从页面脚本里调用，不依赖整页状态。
+ */
+const Catalog = window.MuseumCatalog;
+
+  function createSeededRandom(seedStr) {
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function next() {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function loadImageSafe(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function wrapTextLines(ctx, text, maxWidth, maxLines) {
+    const chars = Array.from(String(text || '').replace(/\s+/g, ' ').trim());
+    const lines = [];
+    let current = '';
+
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      const test = current + ch;
+      if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+        lines.push(current);
+        current = ch;
+        if (lines.length === maxLines) {
+          let last = lines[maxLines - 1];
+          while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) {
+            last = last.slice(0, -1);
+          }
+          lines[maxLines - 1] = last + '…';
+          return lines;
+        }
+      } else {
+        current = test;
+      }
+    }
+    if (current && lines.length < maxLines) {
+      lines.push(current);
+    }
+    return lines;
+  }
+
+  /**
+   * Traces the die-cut physical museum ticket silhouette with rounded corners
+   * and semicircular punch notches on left, right, and top/bottom of the tear-off line.
+   */
+  function traceTicketPath(ctx, w, h, stubX, cornerR, notchR) {
+    const midY = h / 2;
+    ctx.beginPath();
+    // Top-left corner
+    ctx.moveTo(cornerR, 0);
+    // Top edge to perforation notch
+    ctx.lineTo(stubX - notchR, 0);
+    ctx.arc(stubX, 0, notchR, Math.PI, 0, true);
+    // Top edge to top-right corner
+    ctx.lineTo(w - cornerR, 0);
+    ctx.quadraticCurveTo(w, 0, w, cornerR);
+    // Right edge to side notch
+    ctx.lineTo(w, midY - notchR);
+    ctx.arc(w, midY, notchR, -Math.PI / 2, Math.PI / 2, true);
+    // Right edge to bottom-right corner
+    ctx.lineTo(w, h - cornerR);
+    ctx.quadraticCurveTo(w, h, w - cornerR, h);
+    // Bottom edge to perforation notch
+    ctx.lineTo(stubX + notchR, h);
+    ctx.arc(stubX, h, notchR, 0, Math.PI, true);
+    // Bottom edge to bottom-left corner
+    ctx.lineTo(cornerR, h);
+    ctx.quadraticCurveTo(0, h, 0, h - cornerR);
+    // Left edge to side notch
+    ctx.lineTo(0, midY + notchR);
+    ctx.arc(0, midY, notchR, Math.PI / 2, -Math.PI / 2, true);
+    // Left edge back to top-left corner
+    ctx.lineTo(0, cornerR);
+    ctx.quadraticCurveTo(0, 0, cornerR, 0);
+    ctx.closePath();
+  }
+
+  function drawVermilionSeal(ctx, cx, cy, rand) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.14);
+
+    const size = 116;
+    const half = size / 2;
+    const red = '#B83B28';
+
+    // Subtle ink wash backing
+    ctx.fillStyle = 'rgba(184, 59, 40, 0.045)';
+    ctx.fillRect(-half, -half, size, size);
+
+    // Outer thick hanko border
+    ctx.strokeStyle = 'rgba(184, 59, 40, 0.88)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-half, -half, size, size);
+
+    // Inner hairline border
+    ctx.strokeStyle = 'rgba(184, 59, 40, 0.65)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(-half + 7, -half + 7, size - 14, size - 14);
+
+    // Seal characters
+    ctx.fillStyle = red;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 24px "Noto Serif SC", "Songti SC", serif';
+    ctx.fillText('已温柔', 0, -18);
+    ctx.font = '700 26px "Noto Serif SC", "Songti SC", serif';
+    ctx.fillText('退 役', 0, 14);
+
+    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(184, 59, 40, 0.82)';
+    ctx.fillText('ARCHIVED', 0, 39);
+
+    // Subtle organic paper-ink break flecks so seal feels hand-stamped
+    ctx.fillStyle = '#F5F1E8';
+    for (let i = 0; i < 42; i++) {
+      const fx = (rand() - 0.5) * size;
+      const fy = (rand() - 0.5) * size;
+      const r = 0.6 + rand() * 1.1;
+      ctx.beginPath();
+      ctx.arc(fx, fy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawVintageBarcode(ctx, x, y, w, h, seedStr) {
+    const rand = createSeededRandom(seedStr + '-barcode');
+    ctx.save();
+    ctx.fillStyle = '#1C1B18';
+    let cursor = x;
+    const endX = x + w;
+    while (cursor < endX - 2) {
+      const barW = rand() > 0.62 ? 4 : rand() > 0.3 ? 2.2 : 1.2;
+      const gapW = rand() > 0.68 ? 4.2 : 2.1;
+      if (cursor + barW <= endX) {
+        const barH = h - (rand() > 0.85 ? 5 : 0);
+        ctx.fillRect(cursor, y, barW, barH);
+      }
+      cursor += barW + gapW;
+    }
+    ctx.restore();
+  }
+
+export async function drawTicket(canvas, exhibit) {
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await document.fonts.ready;
+      } catch (_) {
+        // Proceed with available system fallback fonts
+      }
+    }
+
+        const ctx = canvas.getContext('2d');
+    const W = 1600;
+    const H = 680;
+    const STUB_X = 1152;
+    const CORNER_R = 14;
+    const NOTCH_R = 26;
+
+    const rand = createSeededRandom(`${exhibit.catalogNo}-${exhibit.name}`);
+    const dur = Catalog.computeServiceDuration(exhibit.startYear, exhibit.endYear);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+
+    // 1. Clip to die-cut physical ticket silhouette
+    traceTicketPath(ctx, W, H, STUB_X, CORNER_R, NOTCH_R);
+    ctx.clip();
+
+    // 2. Warm archival cotton paper gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#FAF7F0');
+    bgGrad.addColorStop(0.55, '#F4EFE4');
+    bgGrad.addColorStop(1, '#ECE5D6');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle archival cotton speckles & fine paper fibers
+    for (let i = 0; i < 650; i++) {
+      const px = rand() * W;
+      const py = rand() * H;
+      const alpha = 0.025 + rand() * 0.04;
+      ctx.fillStyle = rand() > 0.45 ? `rgba(28,27,24,${alpha})` : `rgba(158,123,59,${alpha})`;
+      ctx.fillRect(px, py, 1.3, 1.3);
+    }
+    ctx.strokeStyle = 'rgba(158, 123, 59, 0.06)';
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < 40; i++) {
+      const fx = rand() * W;
+      const fy = rand() * H;
+      const len = 8 + rand() * 18;
+      const ang = rand() * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+
+    // 3. Double architectural museum frames (Main body & Stub)
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(36, 28, STUB_X - 64, H - 56);
+
+    ctx.strokeStyle = 'rgba(158, 123, 59, 0.46)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(44, 36, STUB_X - 80, H - 72);
+
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(STUB_X + 28, 28, W - STUB_X - 64, H - 56);
+
+    // 4. Vertical tear-off perforation line
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.34)';
+    ctx.lineWidth = 1.6;
+    ctx.moveTo(STUB_X, NOTCH_R + 6);
+    ctx.lineTo(STUB_X, H - NOTCH_R - 6);
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Main Ticket Header
+    ctx.fillStyle = '#1C1B18';
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.font = '600 22px "Noto Serif SC", "Songti SC", serif';
+    ctx.fillText('旧物退役博物馆  ·  温柔告别馆', 68, 82);
+
+    ctx.fillStyle = '#6C6860';
+    ctx.font = '400 13px "JetBrains Mono", monospace';
+    ctx.fillText('MUSEUM OF RETIRED OBJECTS  /  COMMEMORATIVE PASS', 68, 105);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#9E7B3B';
+    ctx.font = '500 22px "JetBrains Mono", monospace';
+    ctx.fillText(exhibit.catalogNo, STUB_X - 58, 88);
+
+    // Header divider hairline
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(68, 124);
+    ctx.lineTo(STUB_X - 58, 124);
+    ctx.stroke();
+
+    // 6. Framed Specimen Artwork (Photo or Bespoke Still-Life SVG)
+    const artX = 68;
+    const artY = 152;
+    const artW = 326;
+    const artH = 344;
+
+    ctx.fillStyle = '#FCFBF8';
+    ctx.fillRect(artX, artY, artW, artH);
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(artX, artY, artW, artH);
+
+    const innerPad = 16;
+    const matX = artX + innerPad;
+    const matY = artY + innerPad;
+    const matW = artW - innerPad * 2;
+    const matH = artH - 64;
+
+    ctx.fillStyle = '#F5F1E7';
+    ctx.fillRect(matX, matY, matW, matH);
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(matX, matY, matW, matH);
+
+    const imgSrc = exhibit.photoDataUrl
+      ? exhibit.photoDataUrl
+      : Catalog.svgToDataUrl(Catalog.getIllustrationById(exhibit.illustrationId).svg);
+    const loadedImg = await loadImageSafe(imgSrc);
+
+    if (loadedImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(matX + 1, matY + 1, matW - 2, matH - 2);
+      ctx.clip();
+
+      if (exhibit.photoDataUrl) {
+        // Cover-crop uploaded photograph neatly inside mat
+        const scale = Math.max(matW / loadedImg.width, matH / loadedImg.height);
+        const drawW = loadedImg.width * scale;
+        const drawH = loadedImg.height * scale;
+        const drawX = matX + (matW - drawW) / 2;
+        const drawY = matY + (matH - drawH) / 2;
+        ctx.drawImage(loadedImg, drawX, drawY, drawW, drawH);
+      } else {
+        // Contain-center crisp minimalist still-life SVG illustration
+        const pad = 16;
+        const scale = Math.min((matW - pad * 2) / loadedImg.width, (matH - pad * 2) / loadedImg.height);
+        const drawW = loadedImg.width * scale;
+        const drawH = loadedImg.height * scale;
+        const drawX = matX + (matW - drawW) / 2;
+        const drawY = matY + (matH - drawH) / 2;
+        ctx.drawImage(loadedImg, drawX, drawY, drawW, drawH);
+      }
+      ctx.restore();
+    }
+
+    // Caption inside mat frame
+    ctx.fillStyle = '#6C6860';
+    ctx.textAlign = 'center';
+    ctx.font = '400 13px "JetBrains Mono", monospace';
+    ctx.fillText(`SPECIMEN ${exhibit.catalogNo}  ·  ${exhibit.category}`, artX + artW / 2, artY + artH - 18);
+
+    // 7. Right Editorial Text Column in Main Ticket
+    const colX = 434;
+    const colMaxW = STUB_X - colX - 66;
+
+    // Category & Destination subtitle
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#9E7B3B';
+    ctx.font = '500 15px "Noto Sans SC", sans-serif';
+    ctx.fillText(`馆藏分类：${exhibit.category}   ·   告别去向：${exhibit.destination}`, colX, 178);
+
+    // Exhibit Title (1-2 lines)
+    ctx.fillStyle = '#1C1B18';
+    ctx.font = '600 36px "Noto Serif SC", "Songti SC", serif';
+    const titleLines = wrapTextLines(ctx, exhibit.name, colMaxW, 2);
+    let cursorY = 230;
+    titleLines.forEach((line) => {
+      ctx.fillText(line, colX, cursorY);
+      cursorY += 48;
+    });
+
+    // Service Timeline Brass Strip
+    const barY = cursorY + 4;
+    ctx.fillStyle = 'rgba(158, 123, 59, 0.1)';
+    ctx.fillRect(colX, barY, colMaxW, 44);
+    ctx.fillStyle = '#9E7B3B';
+    ctx.fillRect(colX, barY, 4, 44);
+
+    ctx.fillStyle = '#1C1B18';
+    ctx.font = '500 17px "JetBrains Mono", "Noto Sans SC", monospace';
+    ctx.fillText(
+      `${exhibit.startYear} — ${exhibit.endYear}   |   服役 ${dur.yearsLabel}（${dur.daysLabel}）`,
+      colX + 18,
+      barY + 28
+    );
+
+    // Poignant Farewell Eulogy Quote
+    const quoteTop = barY + 80;
+    ctx.fillStyle = '#6C6860';
+    ctx.font = '400 13px "JetBrains Mono", monospace';
+    ctx.fillText('FAREWELL NOTE · 退役感言', colX, quoteTop);
+
+    ctx.fillStyle = '#2F2D28';
+    ctx.font = '400 20px "Noto Serif SC", "Songti SC", serif';
+    const eulogyLines = wrapTextLines(ctx, `“${exhibit.eulogy}”`, colMaxW - 24, 4);
+    let qY = quoteTop + 36;
+    eulogyLines.forEach((line) => {
+      ctx.fillText(line, colX, qY);
+      qY += 34;
+    });
+
+    // 8. Main Ticket Footer Strip
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(68, H - 96);
+    ctx.lineTo(STUB_X - 58, H - 96);
+    ctx.stroke();
+
+    ctx.fillStyle = '#6C6860';
+    ctx.font = '400 14px "Noto Serif SC", serif';
+    ctx.fillText('物尽其用，温柔道别 · 凭此券留念一段安静陪伴的岁月', 68, H - 62);
+
+    ctx.textAlign = 'right';
+    ctx.font = '400 13px "JetBrains Mono", monospace';
+    ctx.fillText(`ARCHIVED ${exhibit.retiredAt}`, STUB_X - 58, H - 62);
+
+    // 9. Vermilion Seal Stamp overlapping lower right of main ticket
+    drawVermilionSeal(ctx, STUB_X - 134, H - 186, rand);
+
+    // 10. Right Tear-Off Stub
+    const stubLeft = STUB_X + 54;
+    const stubRight = W - 58;
+    const stubCenter = (stubLeft + stubRight) / 2;
+    const stubInnerW = stubRight - stubLeft;
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9E7B3B';
+    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.fillText('ARCHIVE STUB · 纪念副券', stubCenter, 76);
+
+    ctx.fillStyle = '#1C1B18';
+    ctx.font = '500 42px "JetBrains Mono", monospace';
+    ctx.fillText(exhibit.catalogNo, stubCenter, 134);
+
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(stubLeft, 158);
+    ctx.lineTo(stubRight, 158);
+    ctx.stroke();
+
+    // Structured stub metadata rows
+    const stubNameLines = wrapTextLines(ctx, exhibit.name, stubInnerW - 72, 1);
+    const metaRows = [
+      ['品名', stubNameLines[0] || exhibit.name],
+      ['分类', exhibit.category],
+      ['服役', `${exhibit.startYear}–${exhibit.endYear}`],
+      ['时长', dur.yearsLabel],
+      ['去向', exhibit.destination],
+      ['日期', exhibit.retiredAt]
+    ];
+
+    let rowY = 200;
+    metaRows.forEach(([label, val]) => {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#6C6860';
+      ctx.font = '400 14px "Noto Sans SC", sans-serif';
+      ctx.fillText(label, stubLeft, rowY);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1C1B18';
+      ctx.font = '500 15px "Noto Serif SC", serif';
+      ctx.fillText(val, stubRight, rowY);
+
+      ctx.strokeStyle = 'rgba(28, 27, 24, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(stubLeft, rowY + 14);
+      ctx.lineTo(stubRight, rowY + 14);
+      ctx.stroke();
+
+      rowY += 42;
+    });
+
+    // Vintage deterministic barcode
+    const barcodeY = 468;
+    drawVintageBarcode(ctx, stubLeft + 6, barcodeY, stubInnerW - 12, 86, `${exhibit.catalogNo}-${exhibit.retiredAt}`);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#413F3A';
+    ctx.font = '400 13px "JetBrains Mono", monospace';
+    const serialCode = `MRO-${exhibit.endYear}-${exhibit.catalogNo.replace('NO.', '')}-FAREWELL`;
+    ctx.fillText(serialCode, stubCenter, barcodeY + 108);
+
+    ctx.fillStyle = '#6C6860';
+    ctx.font = '400 12px "Noto Serif SC", serif';
+    ctx.fillText('旧物退役博物馆印制', stubCenter, H - 56);
+
+    ctx.restore();
+
+    // Outer subtle outline around die-cut ticket silhouette
+    ctx.save();
+    traceTicketPath(ctx, W, H, STUB_X, CORNER_R, NOTCH_R);
+    ctx.strokeStyle = 'rgba(28, 27, 24, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+export function saveTicketPng(canvas, exhibit) {
+  const url = canvas.toDataURL('image/png');
+  const a = document.createElement('a');
+  const safeName = exhibit.name.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20);
+  a.href = url;
+  a.download = `旧物退役纪念门票_${exhibit.catalogNo}_${safeName}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
