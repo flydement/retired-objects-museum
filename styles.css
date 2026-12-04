@@ -69,6 +69,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-h);
   background: var(--bg);
+  overflow-x: clip;
 }
 
 body {
@@ -167,8 +168,7 @@ textarea {
   top: 0;
   z-index: 40;
   height: var(--header-h);
-  background: var(--header);
-  backdrop-filter: blur(16px);
+  background: var(--bg);
   border-bottom: 1px solid transparent;
 }
 
@@ -1518,8 +1518,9 @@ html[data-theme="night"] .media-switch-btn.is-active {
 /* Archive --------------------------------------------------------------- */
 .archive-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 18px;
+  align-items: start;
 }
 
 .archive-card {
@@ -1528,6 +1529,7 @@ html[data-theme="night"] .media-switch-btn.is-active {
   border-radius: 20px;
   padding: clamp(18px, 3vw, 28px);
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 
 .archive-card-title {
@@ -1577,6 +1579,7 @@ html[data-theme="night"] .media-switch-btn.is-active {
   margin: 16px 0 0;
   color: var(--ink-soft);
   font-family: var(--font-serif);
+  overflow-wrap: anywhere;
 }
 
 .insight-spotlight button {
@@ -1591,7 +1594,15 @@ html[data-theme="night"] .media-switch-btn.is-active {
   text-underline-offset: 3px;
 }
 
-.archive-summary-text { margin: 0 0 16px; color: var(--ink-soft); }
+.archive-summary-text {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+#view-archive .page-main {
+  padding-bottom: 72px;
+}
 
 .archive-actions {
   display: flex;
@@ -2354,6 +2365,10 @@ button.brand-mark {
   box-shadow: none;
   border-radius: 0;
   background: transparent;
+}
+
+@media (max-width: 1100px), (max-height: 860px) {
+  .archive-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 860px) {
