@@ -128,7 +128,7 @@ const Catalog = window.MuseumCatalog;
     ctx.fillText('ARCHIVED', 0, 39);
 
     // Subtle organic paper-ink break flecks so seal feels hand-stamped
-    ctx.fillStyle = '#F5F1E8';
+    ctx.fillStyle = '#F4F7F8';
     for (let i = 0; i < 42; i++) {
       const fx = (rand() - 0.5) * size;
       const fy = (rand() - 0.5) * size;
@@ -187,9 +187,9 @@ export async function drawTicket(canvas, exhibit) {
 
     // 2. Warm archival cotton paper gradient
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, '#FAF7F0');
-    bgGrad.addColorStop(0.55, '#F4EFE4');
-    bgGrad.addColorStop(1, '#ECE5D6');
+    bgGrad.addColorStop(0, '#F7F9FA');
+    bgGrad.addColorStop(0.55, '#EEF2F4');
+    bgGrad.addColorStop(1, '#E3E9EC');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
@@ -250,7 +250,7 @@ export async function drawTicket(canvas, exhibit) {
     ctx.fillText('MUSEUM OF RETIRED OBJECTS  /  COMMEMORATIVE PASS', 68, 105);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#9E7B3B';
+    ctx.fillStyle = '#5E7380';
     ctx.font = '500 22px "JetBrains Mono", monospace';
     ctx.fillText(exhibit.catalogNo, STUB_X - 58, 88);
 
@@ -268,7 +268,7 @@ export async function drawTicket(canvas, exhibit) {
     const artW = 326;
     const artH = 344;
 
-    ctx.fillStyle = '#FCFBF8';
+    ctx.fillStyle = '#F7F9F9';
     ctx.fillRect(artX, artY, artW, artH);
     ctx.strokeStyle = 'rgba(28, 27, 24, 0.22)';
     ctx.lineWidth = 1.2;
@@ -280,7 +280,7 @@ export async function drawTicket(canvas, exhibit) {
     const matW = artW - innerPad * 2;
     const matH = artH - 64;
 
-    ctx.fillStyle = '#F5F1E7';
+    ctx.fillStyle = '#F4F7F8';
     ctx.fillRect(matX, matY, matW, matH);
     ctx.strokeStyle = 'rgba(28, 27, 24, 0.1)';
     ctx.lineWidth = 1;
@@ -330,7 +330,7 @@ export async function drawTicket(canvas, exhibit) {
 
     // Category & Destination subtitle
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#9E7B3B';
+    ctx.fillStyle = '#5E7380';
     ctx.font = '500 15px "Noto Sans SC", sans-serif';
     ctx.fillText(`馆藏分类：${exhibit.category}   ·   告别去向：${exhibit.destination}`, colX, 178);
 
@@ -348,7 +348,7 @@ export async function drawTicket(canvas, exhibit) {
     const barY = cursorY + 4;
     ctx.fillStyle = 'rgba(158, 123, 59, 0.1)';
     ctx.fillRect(colX, barY, colMaxW, 44);
-    ctx.fillStyle = '#9E7B3B';
+    ctx.fillStyle = '#5E7380';
     ctx.fillRect(colX, barY, 4, 44);
 
     ctx.fillStyle = '#1C1B18';
@@ -400,7 +400,7 @@ export async function drawTicket(canvas, exhibit) {
     const stubInnerW = stubRight - stubLeft;
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#9E7B3B';
+    ctx.fillStyle = '#5E7380';
     ctx.font = '500 13px "JetBrains Mono", monospace';
     ctx.fillText('ARCHIVE STUB · 纪念副券', stubCenter, 76);
 

@@ -1,28 +1,28 @@
 /* ==========================================================================
-   旧物退役博物馆 · 漆与月
-   A lit-plinth gallery: rice paper by day, lantern hall by night.
+   旧物退役博物馆 · 浅纸与月
+   A lit-plinth gallery: cool paper by day, lantern hall by night.
    ========================================================================== */
 
 :root {
-  --bg: #efe8dc;
-  --bg-deep: #e5dccb;
-  --ink: #1c1915;
-  --ink-soft: #3c372f;
-  --muted: #6f675c;
-  --paper: #fbf7f0;
-  --paper-2: #f3ece1;
-  --stage: #f4efe4;
+  --bg: #f2f5f6;
+  --bg-deep: #e6ecee;
+  --ink: #1c2428;
+  --ink-soft: #3c474d;
+  --muted: #667178;
+  --paper: #fbfcfd;
+  --paper-2: #eef2f4;
+  --stage: #e8eef1;
   --cinnabar: #c44536;
   --cinnabar-deep: #9d2f24;
   --cinnabar-soft: rgba(196, 69, 54, 0.12);
   --pine: #234237;
-  --pine-ink: #f6f1e8;
-  --brass: #9a7433;
-  --line: rgba(28, 25, 21, 0.12);
-  --line-strong: rgba(28, 25, 21, 0.28);
-  --shadow: 0 18px 50px rgba(70, 46, 24, 0.08);
-  --shadow-lift: 0 22px 44px rgba(70, 46, 24, 0.14);
-  --header: rgba(239, 232, 220, 0.88);
+  --pine-ink: #f4f7f6;
+  --brass: #5d7380;
+  --line: rgba(28, 36, 40, 0.12);
+  --line-strong: rgba(28, 36, 40, 0.28);
+  --shadow: 0 18px 50px rgba(28, 40, 48, 0.08);
+  --shadow-lift: 0 22px 44px rgba(28, 40, 48, 0.12);
+  --header: rgba(242, 245, 246, 0.92);
   --header-h: 76px;
   --radius: 18px;
   --font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
@@ -36,9 +36,9 @@
 html[data-theme="night"] {
   --bg: #10141b;
   --bg-deep: #0c1016;
-  --ink: #f4efe6;
-  --ink-soft: #ddd4c6;
-  --muted: #a3988b;
+  --ink: #f3f6f7;
+  --ink-soft: #d5dee3;
+  --muted: #9aabb4;
   --paper: #1a212c;
   --paper-2: #141b24;
   --cinnabar: #e15a48;
@@ -46,7 +46,7 @@ html[data-theme="night"] {
   --cinnabar-soft: rgba(225, 90, 72, 0.16);
   --pine: #b7d7c6;
   --pine-ink: #10211b;
-  --brass: #e0b86a;
+  --brass: #b7c6ce;
   --line: rgba(244, 239, 230, 0.12);
   --line-strong: rgba(244, 239, 230, 0.32);
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
@@ -518,15 +518,15 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
     var(--stage);
 }
 
-.feature-plinth[data-category="器物"] .feature-stage { background-color: #f3ead8; }
-.feature-plinth[data-category="数码"] .feature-stage { background-color: #e5eee8; }
-.feature-plinth[data-category="衣物"] .feature-stage { background-color: #f6e6e0; }
-.feature-plinth[data-category="纸墨"] .feature-stage { background-color: #efe4d2; }
-.feature-plinth[data-category="纪念"] .feature-stage { background-color: #e4ebe4; }
-.feature-plinth[data-category="厨具"] .feature-stage { background-color: #f6efe0; }
-.feature-plinth[data-category="玩具"] .feature-stage { background-color: #f6e4ea; }
-.feature-plinth[data-category="出行"] .feature-stage { background-color: #e6eef3; }
-.feature-plinth[data-category="运动"] .feature-stage { background-color: #e8f0df; }
+.feature-plinth[data-category="器物"] .feature-stage { background-color: #e7eef2; }
+.feature-plinth[data-category="数码"] .feature-stage { background-color: #e4eeea; }
+.feature-plinth[data-category="衣物"] .feature-stage { background-color: #f3e8ea; }
+.feature-plinth[data-category="纸墨"] .feature-stage { background-color: #e8eef2; }
+.feature-plinth[data-category="纪念"] .feature-stage { background-color: #e6eeea; }
+.feature-plinth[data-category="厨具"] .feature-stage { background-color: #e8eef0; }
+.feature-plinth[data-category="玩具"] .feature-stage { background-color: #f3e7ec; }
+.feature-plinth[data-category="出行"] .feature-stage { background-color: #e5eef4; }
+.feature-plinth[data-category="运动"] .feature-stage { background-color: #e7f0e8; }
 
 .feature-stage svg { width: 74%; height: 74%; }
 .feature-stage img { width: 100%; height: 100%; object-fit: cover; }
@@ -544,7 +544,7 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
 }
 
 html[data-theme="night"] .feature-flag {
-  background: #f4efe6;
+  background: #f4f7f8;
   color: #1c1915;
 }
 
@@ -553,7 +553,7 @@ html[data-theme="night"] .feature-flag {
   top: 16px;
   right: 16px;
   border: none;
-  background: rgba(251, 247, 240, 0.9);
+  background: rgba(247, 249, 250, 0.94);
   color: #1c1915;
   border-radius: 999px;
   padding: 6px 12px;
@@ -752,8 +752,8 @@ html[data-theme="night"] .category-tab.is-active,
 html[data-theme="night"] .chip-toggle.is-on,
 html[data-theme="night"] .view-btn.is-active {
   color: #1c1915;
-  background: #f4efe6;
-  border-color: #f4efe6;
+  background: #f4f7f8;
+  border-color: #f4f7f8;
 }
 
 .category-tab.is-active em,
@@ -904,15 +904,15 @@ html[data-theme="night"] .view-btn.is-active {
   background: var(--stage);
 }
 
-.exhibit-card[data-category="器物"] .card-stage { background: #f3ead8; }
-.exhibit-card[data-category="数码"] .card-stage { background: #e5eee8; }
-.exhibit-card[data-category="衣物"] .card-stage { background: #f6e6e0; }
-.exhibit-card[data-category="纸墨"] .card-stage { background: #efe4d2; }
-.exhibit-card[data-category="纪念"] .card-stage { background: #e4ebe4; }
-.exhibit-card[data-category="厨具"] .card-stage { background: #f6efe0; }
-.exhibit-card[data-category="玩具"] .card-stage { background: #f6e4ea; }
-.exhibit-card[data-category="出行"] .card-stage { background: #e6eef3; }
-.exhibit-card[data-category="运动"] .card-stage { background: #e8f0df; }
+.exhibit-card[data-category="器物"] .card-stage { background: #e7eef2; }
+.exhibit-card[data-category="数码"] .card-stage { background: #e4eeea; }
+.exhibit-card[data-category="衣物"] .card-stage { background: #f3e8ea; }
+.exhibit-card[data-category="纸墨"] .card-stage { background: #e8eef2; }
+.exhibit-card[data-category="纪念"] .card-stage { background: #e6eeea; }
+.exhibit-card[data-category="厨具"] .card-stage { background: #e8eef0; }
+.exhibit-card[data-category="玩具"] .card-stage { background: #f3e7ec; }
+.exhibit-card[data-category="出行"] .card-stage { background: #e5eef4; }
+.exhibit-card[data-category="运动"] .card-stage { background: #e7f0e8; }
 
 .card-stage svg { width: 78%; height: 78%; transition: transform 480ms var(--ease); }
 .card-stage img {
@@ -932,8 +932,8 @@ html[data-theme="night"] .view-btn.is-active {
   height: 34px;
   border-radius: 50%;
   border: none;
-  background: rgba(251, 247, 240, 0.92);
-  color: #9a7433;
+  background: rgba(247, 249, 250, 0.94);
+  color: var(--brass);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -956,7 +956,7 @@ html[data-theme="night"] .view-btn.is-active {
   position: absolute;
   left: 10px;
   bottom: 10px;
-  background: rgba(251, 247, 240, 0.92);
+  background: rgba(247, 249, 250, 0.94);
   color: var(--cinnabar);
   border-radius: 999px;
   padding: 3px 8px;
@@ -1279,7 +1279,7 @@ html[data-theme="night"] .view-btn.is-active {
 }
 
 html[data-theme="night"] .media-switch-btn.is-active {
-  background: #f4efe6;
+  background: #f4f7f8;
   color: #1c1915;
 }
 
@@ -1638,12 +1638,12 @@ html[data-theme="night"] .media-switch-btn.is-active {
   min-width: 0;
 }
 
-.bar-fill[data-category="器物"] { background: #c4a574; }
+.bar-fill[data-category="器物"] { background: #8aa0ae; }
 .bar-fill[data-category="数码"] { background: #6d9080; }
 .bar-fill[data-category="衣物"] { background: #d08978; }
-.bar-fill[data-category="纸墨"] { background: #b08a48; }
+.bar-fill[data-category="纸墨"] { background: #7d93a3; }
 .bar-fill[data-category="纪念"] { background: #7f8f78; }
-.bar-fill[data-category="厨具"] { background: #c4895a; }
+.bar-fill[data-category="厨具"] { background: #6f8f98; }
 .bar-fill[data-category="玩具"] { background: #c48b9a; }
 .bar-fill[data-category="出行"] { background: #7f93a8; }
 .bar-fill[data-category="运动"] { background: #8aa86a; }
@@ -1831,7 +1831,7 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
   bottom: 12px;
   border: 1.5px solid rgba(196, 69, 54, 0.8);
   color: #c44536;
-  background: rgba(251, 247, 240, 0.9);
+  background: rgba(247, 249, 250, 0.94);
   padding: 4px 8px;
   border-radius: 4px;
   font-family: var(--font-serif);
@@ -1995,7 +1995,7 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
 .ticket-modal-sub { margin: 0 0 16px; color: var(--muted); }
 
 .ticket-canvas-stage {
-  background: #e7dfd0;
+  background: #e4eaed;
   border-radius: 16px;
   padding: 18px;
   display: grid;
@@ -2021,14 +2021,15 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
 .ticket-spec { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
 
 .stamp-dialog {
-  --ink: #1c1915;
-  --muted: #6f675c;
-  --paper: #fbf7f0;
-  --line: rgba(28, 25, 21, 0.14);
-  --line-strong: rgba(28, 25, 21, 0.32);
+  --ink: #1c2428;
+  --muted: #667178;
+  --paper: #f7f9fa;
+  --brass: #5d7380;
+  --line: rgba(28, 36, 40, 0.14);
+  --line-strong: rgba(28, 36, 40, 0.28);
   width: min(480px, 100%);
-  background: #fbf7f0;
-  color: #1c1915;
+  background: #f7f9fa;
+  color: #1c2428;
   text-align: center;
   padding: 36px 28px 28px;
   overflow: hidden;
@@ -2038,7 +2039,7 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
   margin: 0 0 8px;
   font-family: var(--font-mono);
   letter-spacing: 0.14em;
-  color: #9a7433;
+  color: var(--brass);
   font-size: 0.75rem;
 }
 
@@ -2049,7 +2050,7 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
   font-weight: 600;
 }
 
-.stamp-object-meta { margin: 0 0 18px; color: #6f675c; }
+.stamp-object-meta { margin: 0 0 18px; color: #667178; }
 
 .stamp-seal-stage {
   height: 140px;
@@ -2119,7 +2120,7 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
 
 .stamp-actions.is-visible { opacity: 1; transform: none; }
 
-.stamp-dialog .btn-outline { color: #1c1915; border-color: rgba(28, 25, 21, 0.28); }
+.stamp-dialog .btn-outline { color: #1c2428; border-color: rgba(28, 36, 40, 0.28); }
 
 .toast-container {
   position: fixed;
@@ -2146,7 +2147,7 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
 }
 
 html[data-theme="night"] .toast {
-  background: #f4efe6;
+  background: #f4f7f8;
   color: #1c1915;
 }
 
@@ -2328,7 +2329,7 @@ a.room-card {
 }
 
 html[data-theme="night"] .pager .is-current {
-  background: #f4efe6;
+  background: #f4f7f8;
   color: #1c1915;
 }
 

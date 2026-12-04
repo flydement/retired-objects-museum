@@ -12,7 +12,7 @@ export function applyTheme() {
   const label = toggle.querySelector('.theme-label');
   if (label) label.textContent = night ? '日间开馆' : '夜间观展';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', night ? '#10141b' : '#efe8dc');
+  if (meta) meta.setAttribute('content', night ? '#10141b' : '#f2f5f6');
 }
 
 function onScroll() {

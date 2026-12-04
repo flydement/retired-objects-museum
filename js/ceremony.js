@@ -440,7 +440,7 @@ function compressImageFile(file) {
         canvas.width = Math.max(1, width);
         canvas.height = Math.max(1, height);
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#F4EFE4';
+        ctx.fillStyle = '#EEF2F4';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
