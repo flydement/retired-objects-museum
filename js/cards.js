@@ -1,4 +1,4 @@
-import { escapeHtml, exhibitUrl, heartIcon } from './html.js';
+import { escapeHtml, heartIcon } from './html.js';
 import { Catalog, isFavorite, serviceYears, state } from './store.js';
 
 export function visualMarkup(exhibit) {
@@ -25,9 +25,10 @@ export function fillExhibitList(container, items, view) {
 function gridCard(item, maxYears) {
   const dur = Catalog.computeServiceDuration(item.startYear, item.endYear);
   const width = Math.max(8, Math.round((Math.max(serviceYears(item), 0.4) / maxYears) * 100));
-  const card = document.createElement('a');
+  const card = document.createElement('article');
   card.className = 'exhibit-card';
-  card.href = exhibitUrl(item.id);
+  card.tabIndex = 0;
+  card.dataset.openExhibit = item.id;
   card.id = `exhibit-card-${item.id}`;
   card.dataset.category = item.category;
   card.innerHTML = `
@@ -56,7 +57,7 @@ function timelineCard(item) {
   row.className = 'tl-item';
   row.innerHTML = `
     <div class="tl-marker" aria-hidden="true"></div>
-    <a class="tl-card" id="exhibit-card-${item.id}" href="${exhibitUrl(item.id)}">
+    <article class="tl-card" id="exhibit-card-${item.id}" tabindex="0" data-open-exhibit="${escapeHtml(item.id)}">
       <div class="tl-thumb">${visualMarkup(item)}</div>
       <div>
         <div class="tl-when">${item.startYear} — ${item.endYear} · ${escapeHtml(dur.yearsLabel)} · ${escapeHtml(item.destination)}</div>
@@ -65,7 +66,7 @@ function timelineCard(item) {
         <p>“${escapeHtml(item.eulogy)}”</p>
       </div>
       ${favoriteButton(item)}
-    </a>`;
+    </article>`;
   return row;
 }
 

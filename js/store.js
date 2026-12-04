@@ -185,6 +185,8 @@ export function renderCounts() {
   document.getElementById('stat-total-tributes').textContent = String(totalTributes());
   document.getElementById('stat-favorites').textContent = String(state.favorites.length);
   objects.textContent = String(state.exhibits.length);
+  const badge = document.getElementById('nav-count');
+  if (badge) badge.textContent = String(state.exhibits.length);
 }
 
 export function replaceArchive(exhibits, nextSequence, favorites) {

@@ -1,8 +1,6 @@
 import { escapeHtml } from './html.js';
-import { initShell } from './shell.js';
 import {
   Catalog,
-  loadArchive,
   renderCounts,
   replaceArchive,
   resetArchive,
@@ -44,7 +42,7 @@ function renderInsights() {
     if (years > bestYears || (years === bestYears && item.tributes > best.tributes)) best = item;
   });
   const dur = Catalog.computeServiceDuration(best.startYear, best.endYear);
-  spot.innerHTML = `服役最久的是「<a href="./exhibit.html?id=${encodeURIComponent(best.id)}">${escapeHtml(best.name)}</a>」，从 ${best.startYear} 年到 ${best.endYear} 年，${escapeHtml(dur.daysLabel)}。`;
+  spot.innerHTML = `服役最久的是「<button type="button" class="text-btn" data-open-exhibit="${escapeHtml(best.id)}">${escapeHtml(best.name)}</button>」，从 ${best.startYear} 年到 ${best.endYear} 年，${escapeHtml(dur.daysLabel)}。`;
 }
 
 function renderSummary() {
@@ -145,11 +143,14 @@ function onReset() {
   showToast('已恢复 6 件开馆馆藏。');
 }
 
-loadArchive();
-initShell();
-renderCounts();
-renderInsights();
-renderSummary();
+export function refreshArchive() {
+  renderCounts();
+  renderInsights();
+  renderSummary();
+}
+
+export function mountArchive() {
+  refreshArchive();
 document.getElementById('btn-export-json').addEventListener('click', exportJson);
 document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('import-json-input').click());
 document.getElementById('import-json-input').addEventListener('change', (event) => {
@@ -157,3 +158,4 @@ document.getElementById('import-json-input').addEventListener('change', (event) 
   if (file) importFile(file);
 });
 document.getElementById('btn-reset-archive').addEventListener('click', onReset);
+}

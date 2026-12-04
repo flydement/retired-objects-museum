@@ -2238,6 +2238,7 @@ a.room-card {
 }
 
 .pager a,
+.pager button,
 .pager span {
   min-width: 40px;
   height: 40px;
@@ -2263,6 +2264,11 @@ html[data-theme="night"] .pager .is-current {
   color: #1c1915;
 }
 
+.pager button {
+  font: inherit;
+  cursor: pointer;
+}
+
 .pager .is-disabled {
   opacity: 0.4;
 }
@@ -2279,6 +2285,83 @@ html[data-theme="night"] .pager .is-current {
 
 .archive-fine a {
   color: var(--cinnabar);
+}
+
+/* Single-page views, same idea as a tabbed hall ---------------------- */
+.view-panel { display: none; }
+.view-panel.is-active { display: block; }
+
+button.brand-mark {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.nav-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-tab:hover { color: var(--cinnabar); }
+
+.nav-tab.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.nav-badge {
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cinnabar-soft);
+  color: var(--cinnabar);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-tab.is-active .nav-badge {
+  background: rgba(255, 250, 246, 0.18);
+  color: inherit;
+}
+
+.detail-dialog .detail-sheet {
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (max-width: 860px) {
+  .header-inner { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; }
+  .site-header { height: auto; }
+  .main-nav { order: 3; width: 100%; }
+  .nav-tab { flex: 1; justify-content: center; padding: 8px 6px; font-size: 0.78rem; }
+  .open-pill { display: none; }
 }
 
 @media (max-width: 860px) {

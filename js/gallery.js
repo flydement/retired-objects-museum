@@ -25,22 +25,7 @@ function readQuery() {
   query.page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
 }
 
-function writeQuery(push) {
-  const params = new URLSearchParams();
-  if (query.cat !== '全部') params.set('cat', query.cat);
-  if (query.q) params.set('q', query.q);
-  if (query.sort !== 'display') params.set('sort', query.sort);
-  if (query.view !== 'grid') params.set('view', query.view);
-  if (query.fav) params.set('fav', '1');
-  if (query.page > 1) params.set('page', String(query.page));
-  const next = params.toString() ? `./gallery.html?${params.toString()}` : './gallery.html';
-  const current = `${location.pathname.split('/').pop() || 'gallery.html'}${location.search}`;
-  const target = next.replace('./', '');
-  if (current !== target) {
-    if (push) history.pushState(null, '', next);
-    else history.replaceState(null, '', next);
-  }
-}
+function writeQuery() {}
 
 function visibleItems() {
   const q = query.q.trim().toLowerCase();
@@ -95,17 +80,7 @@ function renderPager(total) {
     return;
   }
   pager.hidden = false;
-  const link = (page, label, extra = '') => {
-    const params = new URLSearchParams();
-    if (query.cat !== '全部') params.set('cat', query.cat);
-    if (query.q) params.set('q', query.q);
-    if (query.sort !== 'display') params.set('sort', query.sort);
-    if (query.view !== 'grid') params.set('view', query.view);
-    if (query.fav) params.set('fav', '1');
-    if (page > 1) params.set('page', String(page));
-    const href = params.toString() ? `./gallery.html?${params.toString()}` : './gallery.html';
-    return `<a href="${href}" ${extra}>${label}</a>`;
-  };
+  const link = (page, label) => `<button type="button" data-page="${page}">${label}</button>`;
   const parts = [];
   parts.push(query.page > 1 ? link(query.page - 1, '上一页') : '<span class="is-disabled">上一页</span>');
   for (let page = 1; page <= pages; page += 1) {
@@ -140,7 +115,7 @@ function render() {
     const reason = query.fav
       ? '心头还空着。在展签或卡片上点一下心形，就能把旧物留在这里。'
       : `没有找到和「${query.q.trim() || query.cat}」有关的旧物。`;
-    grid.innerHTML = `<div class="empty-gallery"><p>${escapeHtml(reason)}</p><a class="btn btn-outline btn-sm" href="./gallery.html">显示全部馆藏</a></div>`;
+    grid.innerHTML = `<div class="empty-gallery"><p>${escapeHtml(reason)}</p><button type="button" class="btn btn-outline btn-sm js-reset-filters">显示全部馆藏</button></div>`;
   } else {
     fillExhibitList(grid, pageItems, query.view);
   }
@@ -166,14 +141,14 @@ function syncControls() {
   favBtn.setAttribute('aria-pressed', query.fav ? 'true' : 'false');
 }
 
-loadArchive();
-initShell();
-readQuery();
-if (new URLSearchParams(location.search).get('removed') === '1') {
-  showToast('这件旧物已移出馆藏。');
-  history.replaceState(null, '', './gallery.html');
+export function refreshGallery() {
+  render();
 }
-render();
+
+export function mountGallery() {
+  query.sort = state.sortKey;
+  query.view = state.viewMode;
+  render();
 
 document.getElementById('gallery-search-input').addEventListener('input', (event) => {
   query.q = event.target.value;
@@ -227,7 +202,19 @@ bindFavoriteClicks(document.getElementById('exhibit-grid'), (id) => {
   render();
 });
 
-window.addEventListener('popstate', () => {
-  readQuery();
+document.getElementById('gallery-pager').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-page]');
+  if (!button) return;
+  query.page = Number(button.dataset.page);
   render();
 });
+
+document.getElementById('exhibit-grid').addEventListener('click', (event) => {
+  if (!event.target.closest('.js-reset-filters')) return;
+  query.cat = '全部';
+  query.q = '';
+  query.fav = false;
+  query.page = 1;
+  render();
+});
+}

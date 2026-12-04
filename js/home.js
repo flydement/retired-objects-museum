@@ -1,14 +1,14 @@
 import { bindFavoriteClicks, fillExhibitList, visualMarkup } from './cards.js';
-import { exhibitUrl } from './html.js';
 import { escapeHtml } from './html.js';
-import { initShell } from './shell.js';
-import { Catalog, findExhibit, loadArchive, renderCounts, state, toggleFavorite } from './store.js';
+import { Catalog, findExhibit, renderCounts, state, toggleFavorite } from './store.js';
 
 const spotlight = { shift: 0 };
+let openExhibit = () => {};
 
 function renderSpotlight() {
   const host = document.getElementById('hero-feature');
   const items = state.exhibits;
+  if (!host) return;
   if (!items.length) {
     host.innerHTML = '<div class="feature-body"><p class="feature-loading">馆里暂时没有展品。</p></div>';
     return;
@@ -36,12 +36,13 @@ function renderSpotlight() {
   });
   host.onclick = (event) => {
     if (event.target.closest('button')) return;
-    location.href = exhibitUrl(exhibit.id);
+    openExhibit(exhibit.id);
   };
 }
 
 function renderRecent() {
   const grid = document.getElementById('recent-grid');
+  if (!grid) return;
   const items = state.exhibits
     .slice()
     .sort((a, b) => String(b.retiredAt).localeCompare(String(a.retiredAt)))
@@ -53,22 +54,23 @@ function renderRecent() {
   fillExhibitList(grid, items, 'grid');
 }
 
-loadArchive();
-initShell();
-renderCounts();
-renderSpotlight();
-renderRecent();
-
-document.getElementById('hero-wander').addEventListener('click', () => {
-  if (!state.exhibits.length) return;
-  const pick = state.exhibits[Math.floor(Math.random() * state.exhibits.length)];
-  location.href = exhibitUrl(pick.id);
-});
-
-const recent = document.getElementById('recent-grid');
-bindFavoriteClicks(recent, (id) => {
-  if (!findExhibit(id)) return;
-  toggleFavorite(id);
+export function refreshHall() {
   renderCounts();
+  renderSpotlight();
   renderRecent();
-});
+}
+
+export function mountHall(open) {
+  openExhibit = open;
+  refreshHall();
+  document.getElementById('hero-wander').addEventListener('click', () => {
+    if (!state.exhibits.length) return;
+    const pick = state.exhibits[Math.floor(Math.random() * state.exhibits.length)];
+    openExhibit(pick.id);
+  });
+  bindFavoriteClicks(document.getElementById('recent-grid'), (id) => {
+    if (!findExhibit(id)) return;
+    toggleFavorite(id);
+    refreshHall();
+  });
+}

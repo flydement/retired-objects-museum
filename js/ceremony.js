@@ -1,7 +1,6 @@
 import { escapeHtml } from './html.js';
-import { bindModalDismiss, openModal } from './modal.js';
-import { initShell } from './shell.js';
-import { Catalog, findExhibit, loadArchive, renderCounts, saveState, state, todayIsoDate } from './store.js';
+import { bindModalDismiss, closeModal, openModal } from './modal.js';
+import { Catalog, findExhibit, renderCounts, saveState, state, todayIsoDate } from './store.js';
 import { showToast } from './toast.js';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -221,6 +220,11 @@ function renderReview() {
     </div>`;
 }
 
+let hooks = {
+  onOpen() {},
+  onEdited() {}
+};
+
 function resetForm() {
   desk.editingId = null;
   desk.uploadedPhotoDataUrl = null;
@@ -248,7 +252,6 @@ function resetForm() {
   updateCounts();
   renderStep();
   syncNextNo();
-  if (location.search) history.replaceState(null, '', './ceremony.html');
 }
 
 function beginEdit(exhibit) {
@@ -286,8 +289,21 @@ function openStamp(exhibit) {
   dom.stampKicker.textContent = `已入馆 · ${exhibit.catalogNo}`;
   dom.stampName.textContent = exhibit.name;
   dom.stampMeta.textContent = `${exhibit.startYear} — ${exhibit.endYear} · 服役 ${dur.yearsLabel} · ${exhibit.destination}`;
-  dom.stampExhibit.href = `./exhibit.html?id=${encodeURIComponent(exhibit.id)}`;
-  dom.stampTicket.href = `./exhibit.html?id=${encodeURIComponent(exhibit.id)}&ticket=1`;
+  dom.stampExhibit.onclick = () => {
+    closeModal(dom.stampModal);
+    hooks.onOpen(exhibit.id);
+  };
+  dom.stampTicket.onclick = () => {
+    closeModal(dom.stampModal);
+    hooks.onOpen(exhibit.id, { ticket: true });
+  };
+  const galleryBtn = document.getElementById('stamp-view-gallery');
+  if (galleryBtn) {
+    galleryBtn.onclick = () => {
+      closeModal(dom.stampModal);
+      if (hooks.onGallery) hooks.onGallery();
+    };
+  }
   dom.seal.classList.remove('is-stamped');
   dom.stampDialog.classList.remove('is-impact');
   dom.stampActions.classList.remove('is-visible');
@@ -310,7 +326,10 @@ function commitExhibit() {
     const prev = state.exhibits[index];
     state.exhibits[index] = { ...prev, ...fields };
     saveState();
-    location.href = `./exhibit.html?id=${encodeURIComponent(prev.id)}&saved=1`;
+    const savedId = prev.id;
+    resetForm();
+    showToast(`已修订 ${prev.catalogNo} 的馆藏详签。`);
+    hooks.onEdited(savedId);
     return;
   }
   const created = {
@@ -429,18 +448,19 @@ function bootForm() {
   syncNextNo();
 }
 
-loadArchive();
-initShell();
-renderCounts();
-bootForm();
-bindModalDismiss(dom.stampModal);
-
-const editId = new URLSearchParams(location.search).get('edit');
-if (editId) {
-  const exhibit = findExhibit(editId);
-  if (exhibit && !exhibit.isBuiltIn) beginEdit(exhibit);
-  else showToast(exhibit ? '常设馆藏保留原文，不能修订。' : '没有找到要修订的展品。');
+export function startEdit(id) {
+  const exhibit = findExhibit(id);
+  if (!exhibit || exhibit.isBuiltIn) {
+    showToast(exhibit ? '常设馆藏保留原文，不能修订。' : '没有找到要修订的展品。');
+    return;
+  }
+  beginEdit(exhibit);
 }
+
+export function mountCeremony(nextHooks) {
+  hooks = nextHooks;
+  bootForm();
+  bindModalDismiss(dom.stampModal);
 
 dom.stepper.addEventListener('click', (event) => {
   const button = event.target.closest('[data-step]');
@@ -451,11 +471,9 @@ document.getElementById('btn-back-photo').addEventListener('click', () => goToSt
 document.getElementById('btn-to-review').addEventListener('click', () => goToStep(3));
 document.getElementById('btn-back-story').addEventListener('click', () => goToStep(2));
 document.getElementById('btn-cancel-edit').addEventListener('click', () => {
-  if (desk.editingId) {
-    location.href = `./exhibit.html?id=${encodeURIComponent(desk.editingId)}`;
-    return;
-  }
+  const id = desk.editingId;
   resetForm();
+  if (id) hooks.onEdited(id);
 });
 dom.modeIllustration.addEventListener('click', () => {
   desk.mediaMode = 'illustration';
@@ -545,3 +563,4 @@ document.addEventListener('paste', (event) => {
   if (desk.ceremonyStep !== 1) goToStep(1);
   handlePhoto(file);
 });
+}

@@ -1,18 +1,15 @@
 import { visualMarkup } from './cards.js';
-import { bindModalDismiss, openModal } from './modal.js';
-import { initShell } from './shell.js';
-import { Catalog, findExhibit, isFavorite, loadArchive, saveState, state, toggleFavorite } from './store.js';
+import { bindModalDismiss, closeModal, openModal } from './modal.js';
+import { Catalog, findExhibit, isFavorite, saveState, state, toggleFavorite } from './store.js';
 import { drawTicket, saveTicketPng } from './ticket.js';
 import { showToast } from './toast.js';
 
-const params = new URLSearchParams(location.search);
-const exhibitId = params.get('id');
+let currentId = null;
+let hooks = { onEdit() {}, onChanged() {}, onDeleted() {} };
 
 function renderSheet(exhibit) {
   const dur = Catalog.computeServiceDuration(exhibit.startYear, exhibit.endYear);
   const dest = Catalog.DESTINATIONS.find((item) => item.value === exhibit.destination);
-  const fav = isFavorite(exhibit.id);
-  document.title = `${exhibit.name} · 旧物退役博物馆`;
   document.getElementById('detail-art-frame').innerHTML = `${visualMarkup(exhibit)}<span class="detail-seal-inline">已温柔退役</span>`;
   document.getElementById('detail-catalog-no').textContent = exhibit.catalogNo;
   document.getElementById('detail-header-no').textContent = exhibit.catalogNo;
@@ -28,14 +25,13 @@ function renderSheet(exhibit) {
   document.getElementById('detail-highlight').textContent = exhibit.highlight;
   document.getElementById('detail-eulogy').textContent = exhibit.eulogy;
   document.getElementById('detail-tribute-count').textContent = String(exhibit.tributes);
-  const edit = document.getElementById('detail-edit-btn');
-  const remove = document.getElementById('detail-delete-group');
-  edit.hidden = Boolean(exhibit.isBuiltIn);
-  remove.hidden = Boolean(exhibit.isBuiltIn);
-  edit.href = `./ceremony.html?edit=${encodeURIComponent(exhibit.id)}`;
-  syncFav(fav);
-  document.getElementById('exhibit-sheet').hidden = false;
-  document.getElementById('exhibit-missing').hidden = true;
+  document.getElementById('detail-tribute-feedback').textContent = '';
+  document.getElementById('detail-edit-btn').hidden = Boolean(exhibit.isBuiltIn);
+  document.getElementById('detail-delete-group').hidden = Boolean(exhibit.isBuiltIn);
+  document.getElementById('detail-delete-btn').hidden = false;
+  document.getElementById('detail-delete-confirm-btn').hidden = true;
+  document.getElementById('detail-delete-cancel-btn').hidden = true;
+  syncFav(isFavorite(exhibit.id));
 }
 
 function syncFav(on) {
@@ -51,26 +47,28 @@ async function openTicket(exhibit) {
   await drawTicket(document.getElementById('ticket-canvas'), exhibit);
 }
 
-loadArchive();
-initShell();
-
-const exhibit = findExhibit(exhibitId);
-const ticketModal = document.getElementById('ticket-modal');
-bindModalDismiss(ticketModal);
-
-if (!exhibit) {
-  document.getElementById('exhibit-sheet').hidden = true;
-  document.getElementById('exhibit-missing').hidden = false;
-} else {
-  renderSheet(exhibit);
-  if (params.get('saved') === '1') showToast(`已修订 ${exhibit.catalogNo} 的馆藏详签。`);
-  if (params.get('ticket') === '1') openTicket(exhibit);
-  if (params.get('saved') === '1' || params.get('ticket') === '1') {
-    history.replaceState(null, '', `./exhibit.html?id=${encodeURIComponent(exhibit.id)}`);
+export function openExhibit(id, options = {}) {
+  const exhibit = findExhibit(id);
+  if (!exhibit) {
+    showToast('这件展品不在馆里。');
+    return;
   }
+  currentId = exhibit.id;
+  renderSheet(exhibit);
+  openModal(document.getElementById('detail-modal'));
+  if (options.ticket) openTicket(exhibit);
+}
+
+export function mountExhibit(nextHooks) {
+  hooks = nextHooks;
+  const detailModal = document.getElementById('detail-modal');
+  const ticketModal = document.getElementById('ticket-modal');
+  bindModalDismiss(detailModal);
+  bindModalDismiss(ticketModal);
 
   document.getElementById('detail-tribute-btn').addEventListener('click', () => {
-    const current = findExhibit(exhibit.id);
+    const current = findExhibit(currentId);
+    if (!current) return;
     current.tributes = (current.tributes || 0) + 1;
     saveState();
     document.getElementById('detail-tribute-count').textContent = String(current.tributes);
@@ -81,14 +79,18 @@ if (!exhibit) {
     blossom.textContent = '❀';
     document.getElementById('detail-tribute-btn').appendChild(blossom);
     setTimeout(() => blossom.remove(), 920);
+    hooks.onChanged();
   });
 
   document.getElementById('detail-fav-btn').addEventListener('click', () => {
-    syncFav(toggleFavorite(exhibit.id));
+    if (!currentId) return;
+    syncFav(toggleFavorite(currentId));
+    hooks.onChanged();
   });
 
   document.getElementById('detail-copy-btn').addEventListener('click', async () => {
-    const current = findExhibit(exhibit.id);
+    const current = findExhibit(currentId);
+    if (!current) return;
     const dur = Catalog.computeServiceDuration(current.startYear, current.endYear);
     const text = [
       `旧物退役博物馆 · ${current.catalogNo}`,
@@ -113,15 +115,25 @@ if (!exhibit) {
     }
   });
 
-  document.getElementById('detail-ticket-btn').addEventListener('click', () => openTicket(findExhibit(exhibit.id)));
+  document.getElementById('detail-ticket-btn').addEventListener('click', () => {
+    const current = findExhibit(currentId);
+    if (current) openTicket(current);
+  });
   document.getElementById('btn-download-ticket').addEventListener('click', () => {
-    const current = findExhibit(exhibit.id);
+    const current = findExhibit(currentId);
+    if (!current) return;
     try {
       saveTicketPng(document.getElementById('ticket-canvas'), current);
       showToast(`已保存 ${current.catalogNo} 纪念门票。`);
     } catch (err) {
       showToast('纪念门票导出失败，请重试。');
     }
+  });
+
+  document.getElementById('detail-edit-btn').addEventListener('click', () => {
+    const id = currentId;
+    closeModal(detailModal);
+    hooks.onEdit(id);
   });
 
   const deleteBtn = document.getElementById('detail-delete-btn');
@@ -138,11 +150,13 @@ if (!exhibit) {
     cancelBtn.hidden = true;
   });
   confirmBtn.addEventListener('click', () => {
-    const current = findExhibit(exhibit.id);
+    const current = findExhibit(currentId);
     if (!current || current.isBuiltIn) return;
     state.exhibits = state.exhibits.filter((item) => item.id !== current.id);
     state.favorites = state.favorites.filter((id) => id !== current.id);
     saveState();
-    location.href = './gallery.html?removed=1';
+    closeModal(detailModal);
+    showToast(`已将 ${current.catalogNo}「${current.name}」移出馆藏。`);
+    hooks.onDeleted();
   });
 }
