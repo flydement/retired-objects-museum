@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旧物退役博物馆 · 温柔告别馆 | Museum of Retired Objects</title>
+  <meta
+    name="description"
+    content="旧物退役博物馆（温柔告别馆）：为陪伴过你的日常器物办理一场安静郑重的退役仪式，记录服役岁月与告别感言，生成实体感纪念门票，留存生活里温柔的物命档案。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <!-- Top Archival Header -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-mark" id="brand-home-link" aria-label="旧物退役博物馆首页">
+          <span class="brand-seal" aria-hidden="true">退</span>
+          <span class="brand-text">
+            <span class="brand-title">旧物退役博物馆</span>
+            <span class="brand-sub">Museum of Retired Objects</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#gallery-section" class="nav-link" id="nav-gallery">旧物策展厅</a>
+          <a href="#ceremony-section" class="nav-link" id="nav-ceremony">办理退役仪式</a>
+          <a href="#archive-section" class="nav-link" id="nav-archive">馆务档案</a>
+        </nav>
+
+        <a href="#ceremony-section" class="btn btn-primary btn-sm" id="header-retire-cta">
+          登记一件旧物
+        </a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Exhibition Entrance Hero -->
+      <section class="hero-section" aria-labelledby="hero-heading">
+        <div class="container hero-layout">
+          <div>
+            <p class="hero-kicker">PERMANENT EXHIBITION · 温柔告别馆 · ARCHIVE CATALOG</p>
+            <h1 class="hero-title" id="hero-heading">
+              替陪伴过你的旧物，<br />办一场安静的退役仪式
+            </h1>
+            <p class="hero-lead">
+              有些器物用旧了、坏了、或是到了该放手的时候，却不该只是无声地被扔进垃圾袋。
+              在这里为它立一张馆藏详签，写下几句道别，再领走一张带朱红印章的退役纪念门票。
+            </p>
+            <div class="hero-actions">
+              <a href="#ceremony-section" class="btn btn-vermilion" id="hero-start-ceremony">
+                办理旧物退役
+              </a>
+              <a href="#gallery-section" class="btn btn-outline" id="hero-browse-gallery">
+                步入策展厅
+              </a>
+            </div>
+          </div>
+
+          <!-- Archival Colophon Ledger -->
+          <aside class="hero-ledger" aria-label="馆藏总计档案">
+            <div class="ledger-header">
+              <span class="ledger-title">馆藏总录</span>
+              <span class="ledger-code">GALLERY LEDGER</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-value" id="stat-total-objects">0</span>
+                <span class="stat-label">馆藏旧物（件）</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-total-years">0</span>
+                <span class="stat-label">累计服役（年）</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-total-tributes">0</span>
+                <span class="stat-label">收到致敬（次）</span>
+              </div>
+            </div>
+            <p class="ledger-footnote">
+              所有自定义馆藏与致敬记录均保存在你的浏览器本地档案中，可随时导出 JSON 留存或恢复。
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Exhibition Hall Section -->
+      <section class="museum-section" id="gallery-section" aria-labelledby="gallery-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">HALL 01 · EXHIBITION GALLERY</p>
+              <h2 class="section-title" id="gallery-heading">线上旧物策展厅</h2>
+              <p class="section-desc">
+                每一件陈列于台座上的器物，都曾忠实参与过某段生活。轻点任意展品可翻阅完整详签、献花致敬或印制纪念门票。
+              </p>
+            </div>
+          </div>
+
+          <div class="curatorial-bar" role="region" aria-label="展品筛选与搜索">
+            <div class="category-tabs" id="category-tabs" role="tablist" aria-label="按分类筛选展品">
+              <!-- Populated by app.js -->
+            </div>
+
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.4" />
+                <line x1="13.6" y1="13.6" x2="17.5" y2="17.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <label for="gallery-search-input" class="sr-only">搜索馆藏旧物关键词</label>
+              <input
+                type="search"
+                id="gallery-search-input"
+                class="search-input"
+                placeholder="检索名称、编号或感言…"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="gallery-search-clear"
+                class="search-clear"
+                aria-label="清空搜索"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
+
+          <div class="gallery-meta-row">
+            <span id="gallery-count-label">SHOWING 0 EXHIBITS</span>
+            <span id="gallery-filter-label">CATEGORY: 全部</span>
+          </div>
+
+          <div class="exhibit-grid" id="exhibit-grid" aria-live="polite">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Retirement Ceremony Workbench Section -->
+      <section class="museum-section ceremony-section" id="ceremony-section" aria-labelledby="ceremony-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">DESK 02 · ACCESSION &amp; FAREWELL CEREMONY</p>
+              <h2 class="section-title" id="ceremony-heading">办理旧物退役仪式</h2>
+              <p class="section-desc">
+                为即将告别的旧物留下一张影像或静物线描，填好服役年表与告别感言，盖下朱红印章正式入馆。
+              </p>
+            </div>
+          </div>
+
+          <div class="workbench-layout">
+            <!-- Left Staging Plinth: Photo Upload / Illustration Picker -->
+            <div class="workbench-panel">
+              <div class="panel-label">
+                <span class="panel-label-title">第一步 · 展品留影</span>
+                <span class="panel-label-code" id="workbench-next-no">NEXT NO.007</span>
+              </div>
+
+              <div class="media-switcher" role="tablist" aria-label="展品图像来源">
+                <button
+                  type="button"
+                  class="media-switch-btn is-active"
+                  id="mode-illustration-btn"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  精选静物线描
+                </button>
+                <button
+                  type="button"
+                  class="media-switch-btn"
+                  id="mode-upload-btn"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  上传真实照片
+                </button>
+              </div>
+
+              <div class="specimen-preview" id="specimen-preview" aria-label="展品留影预览">
+                <!-- Live preview of selected SVG or uploaded photo -->
+              </div>
+
+              <div class="preview-caption-bar">
+                <span id="preview-mode-caption">STILL-LIFE LINE DRAWING</span>
+                <span id="preview-title-caption">未命名旧物</span>
+              </div>
+
+              <!-- Built-in 8 Illustrations Panel -->
+              <div id="illustration-panel">
+                <div class="illustration-picker" id="illustration-picker" role="radiogroup" aria-label="选择静物线描插画">
+                  <!-- Populated by app.js -->
+                </div>
+              </div>
+
+              <!-- Real Photo Upload Panel -->
+              <div id="upload-panel" hidden>
+                <div
+                  class="dropzone"
+                  id="photo-dropzone"
+                  role="button"
+                  tabindex="0"
+                  aria-label="点击或拖拽上传旧物照片"
+                >
+                  <p class="dropzone-title">拖拽照片至此，或点击选取文件</p>
+                  <p class="dropzone-hint">支持 JPG / PNG / WebP，将通过 Canvas 自动等比压缩以便安全存档</p>
+                  <input
+                    type="file"
+                    id="photo-file-input"
+                    accept="image/*"
+                    class="sr-only"
+                  />
+                </div>
+                <div class="upload-actions">
+                  <span class="upload-status" id="upload-status-text">尚未上传照片</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-photo" hidden>
+                    清除照片
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Registration Form -->
+            <div class="workbench-panel">
+              <div class="panel-label">
+                <span class="panel-label-title">第二步 · 填写馆藏详签</span>
+                <span class="panel-label-code">ACCESSION FORM</span>
+              </div>
+
+              <form id="retire-form" novalidate>
+                <div class="form-grid">
+                  <div class="field field-full">
+                    <label for="input-name" class="field-label">
+                      <span>物品名称<span class="field-required">*</span></span>
+                    </label>
+                    <input
+                      type="text"
+                      id="input-name"
+                      name="name"
+                      class="field-input"
+                      maxlength="32"
+                      placeholder="例如：陪我跑过三个冬天的旧耳机"
+                      required
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label for="input-category" class="field-label">
+                      <span>馆藏分类<span class="field-required">*</span></span>
+                    </label>
+                    <select id="input-category" name="category" class="field-select" required>
+                      <option value="器物">器物</option>
+                      <option value="数码">数码</option>
+                      <option value="衣物">衣物</option>
+                      <option value="纸墨">纸墨</option>
+                      <option value="纪念">纪念</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="input-start-year" class="field-label">
+                      <span>开始服役年份<span class="field-required">*</span></span>
+                    </label>
+                    <input
+                      type="number"
+                      id="input-start-year"
+                      name="startYear"
+                      class="field-input"
+                      min="1950"
+                      max="2030"
+                      value="2020"
+                      required
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label for="input-end-year" class="field-label">
+                      <span>正式退役年份<span class="field-required">*</span></span>
+                    </label>
+                    <input
+                      type="number"
+                      id="input-end-year"
+                      name="endYear"
+                      class="field-input"
+                      min="1950"
+                      max="2030"
+                      value="2026"
+                      required
+                    />
+                  </div>
+
+                  <div class="duration-readout" id="duration-readout" aria-live="polite">
+                    <span class="duration-readout-label">自动测算服役时长</span>
+                    <span class="duration-readout-val" id="duration-readout-value">服役 6 年 · 约 2,192 个日夜</span>
+                  </div>
+
+                  <div class="field field-full">
+                    <span class="field-label">
+                      <span>告别去向<span class="field-required">*</span></span>
+                    </span>
+                    <div class="destination-grid" id="destination-grid" role="radiogroup" aria-label="选择告别去向">
+                      <!-- Populated by app.js -->
+                    </div>
+                  </div>
+
+                  <div class="field field-full">
+                    <label for="input-highlight" class="field-label">
+                      <span>它的高光瞬间<span class="field-required">*</span></span>
+                    </label>
+                    <textarea
+                      id="input-highlight"
+                      name="highlight"
+                      class="field-textarea"
+                      rows="3"
+                      maxlength="240"
+                      placeholder="它陪你经历过哪一个难忘的时刻、地方或季节？"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div class="field field-full">
+                    <label for="input-eulogy" class="field-label">
+                      <span>写给它的退役感言<span class="field-required">*</span></span>
+                    </label>
+                    <textarea
+                      id="input-eulogy"
+                      name="eulogy"
+                      class="field-textarea"
+                      rows="3"
+                      maxlength="220"
+                      placeholder="最后想对它说的一句话，也会印在专属纪念门票上。"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div class="form-error" id="retire-form-error" role="alert"></div>
+
+                  <div class="form-submit-row">
+                    <span class="form-note">入馆后自动陈列于策展厅首位，并可导出实体感纪念门票</span>
+                    <button type="submit" class="btn btn-vermilion" id="btn-submit-retire">
+                      加盖退役印章 · 正式入馆
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curatorial Stewardship / Backup Section -->
+      <section class="museum-section" id="archive-section" aria-labelledby="archive-heading">
+        <div class="container">
+          <div class="archive-bar">
+            <div>
+              <p class="section-kicker">DESK 03 · ARCHIVAL STEWARDSHIP</p>
+              <h2 class="archive-summary-title" id="archive-heading">馆务档案与本地备份</h2>
+              <p class="archive-summary-text" id="archive-summary-text">
+                当前共收录 6 件旧物。你可以随时将个人馆藏（含照片、感言与致敬计数）导出为 JSON 档案，或从过往备份中恢复。
+              </p>
+            </div>
+
+            <div class="archive-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-export-json">
+                导出 JSON 备份
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-import-json">
+                导入备份恢复
+              </button>
+              <input
+                type="file"
+                id="import-json-input"
+                accept="application/json,.json"
+                class="sr-only"
+              />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-archive">
+                恢复默认馆藏
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Colophon Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-motto">物尽其用，温柔道别 · 旧物退役博物馆</span>
+        <span>MUSEUM OF RETIRED OBJECTS · ARCHIVAL EDITION</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Exhibit Detail Plaque Modal -->
+  <div
+    class="modal-backdrop"
+    id="detail-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detail-title"
+    hidden
+  >
+    <div class="modal-dialog detail-dialog">
+      <button type="button" class="modal-close" id="detail-close-btn" aria-label="关闭展厅详签">×</button>
+      <div class="detail-grid">
+        <div class="detail-visual-col">
+          <div class="detail-art-frame" id="detail-art-frame">
+            <!-- SVG or Photo + vermilion seal -->
+          </div>
+          <div class="detail-plaque-meta">
+            <div class="detail-plaque-row">
+              <span>馆藏编号</span>
+              <strong id="detail-catalog-no">NO.001</strong>
+            </div>
+            <div class="detail-plaque-row">
+              <span>告别去向</span>
+              <strong id="detail-destination">安心告别</strong>
+            </div>
+            <div class="detail-plaque-row">
+              <span>入馆归档</span>
+              <strong id="detail-retired-at">2025-11-12</strong>
+            </div>
+            <div class="detail-plaque-row">
+              <span>馆藏性质</span>
+              <strong id="detail-collection-type">常设馆藏</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-content-col">
+          <div class="detail-header-meta">
+            <span class="catalog-no" id="detail-header-no">NO.001</span>
+            <span class="detail-cat-pill" id="detail-category">器物</span>
+          </div>
+
+          <h2 class="detail-title" id="detail-title">展品名称</h2>
+
+          <div class="service-timeline" aria-label="服役时间轴">
+            <div class="timeline-track">
+              <div class="timeline-node">
+                <span class="timeline-year" id="detail-start-year">2018</span>
+                <span class="timeline-caption">启程陪伴</span>
+              </div>
+              <div class="timeline-bridge">
+                <div class="timeline-line" aria-hidden="true"></div>
+                <span class="timeline-duration" id="detail-duration-text">服役 7 年 · 约 2,557 天</span>
+              </div>
+              <div class="timeline-node is-end">
+                <span class="timeline-year" id="detail-end-year">2025</span>
+                <span class="timeline-caption">温柔退役</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-block">
+            <h3 class="story-heading">高光瞬间 · HIGHLIGHTS</h3>
+            <p class="story-text" id="detail-highlight"></p>
+          </div>
+
+          <div class="story-block">
+            <h3 class="story-heading">退役感言 · FAREWELL NOTE</h3>
+            <blockquote class="eulogy-quote" id="detail-eulogy"></blockquote>
+          </div>
+
+          <div class="detail-actions">
+            <button type="button" class="btn btn-outline tribute-btn" id="detail-tribute-btn">
+              <span aria-hidden="true">❀</span>
+              <span>轻轻致敬 · 献花</span>
+              <span class="catalog-no" id="detail-tribute-count">0</span>
+            </button>
+
+            <button type="button" class="btn btn-primary" id="detail-ticket-btn">
+              导出退役纪念门票
+            </button>
+
+            <div class="delete-confirm-group" id="detail-delete-group" hidden>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="detail-delete-btn">
+                移出馆藏
+              </button>
+              <button type="button" class="btn btn-vermilion btn-sm" id="detail-delete-confirm-btn" hidden>
+                确认移出
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="detail-delete-cancel-btn" hidden>
+                取消
+              </button>
+            </div>
+
+            <div class="tribute-feedback" id="detail-tribute-feedback" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commemorative Ticket Studio Modal -->
+  <div
+    class="modal-backdrop"
+    id="ticket-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ticket-modal-title"
+    hidden
+  >
+    <div class="modal-dialog ticket-dialog">
+      <button type="button" class="modal-close" id="ticket-close-btn" aria-label="关闭纪念门票窗口">×</button>
+      <div class="ticket-modal-header">
+        <p class="section-kicker">COMMEMORATIVE ARCHIVE PASS · 实体感纪念门票</p>
+        <h2 class="ticket-modal-title" id="ticket-modal-title">旧物退役纪念门票</h2>
+        <p class="ticket-modal-sub" id="ticket-modal-sub">
+          采用 1600×680 高清棉纸纹理绘制，含半圆缺口、虚线副券、复古条形码与朱红退役印章。
+        </p>
+      </div>
+
+      <div class="ticket-canvas-stage">
+        <canvas id="ticket-canvas" width="1600" height="680" aria-label="旧物退役纪念门票预览画布"></canvas>
+      </div>
+
+      <div class="ticket-modal-footer">
+        <span class="ticket-spec" id="ticket-spec-label">1600 × 680 PX · TRANSPARENT DIE-CUT PNG</span>
+        <div class="ticket-btn-group">
+          <button type="button" class="btn btn-outline" id="ticket-back-btn">
+            返回展厅
+          </button>
+          <button type="button" class="btn btn-vermilion" id="btn-download-ticket">
+            保存高清纪念门票 (PNG)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ceremonial Stamp Overlay -->
+  <div
+    class="modal-backdrop"
+    id="stamp-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="stamp-object-name"
+    hidden
+  >
+    <div class="modal-dialog stamp-dialog" id="stamp-dialog">
+      <p class="stamp-kicker" id="stamp-kicker">ACCESSION RECORDED · NO.007</p>
+      <h2 class="stamp-object-name" id="stamp-object-name">展品名称</h2>
+      <p class="stamp-object-meta" id="stamp-object-meta">已正式收录至旧物退役博物馆</p>
+
+      <div class="stamp-seal-stage">
+        <div class="ceremony-seal" id="ceremony-seal" aria-label="已温柔退役印章">
+          <div class="ceremony-seal-inner">
+            <span>已温柔</span>
+            <span>退 役</span>
+            <small>ARCHIVED</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="stamp-actions" id="stamp-actions">
+        <button type="button" class="btn btn-vermilion" id="stamp-open-ticket-btn">
+          生成退役纪念门票
+        </button>
+        <button type="button" class="btn btn-outline" id="stamp-view-gallery-btn">
+          前往展厅瞻仰
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./catalog.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
