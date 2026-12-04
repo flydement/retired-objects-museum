@@ -14,6 +14,8 @@ import { showToast } from './toast.js';
 
 let resetArmed = false;
 let resetTimer = null;
+let importArmed = false;
+let importTimer = null;
 
 function renderInsights() {
   const cats = Catalog.CATEGORIES.filter((cat) => cat !== '全部');
@@ -82,6 +84,11 @@ function exportJson() {
 
 function importFile(file) {
   if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    showToast('备份超过 8 MB，请确认它是本馆导出的 JSON。');
+    document.getElementById('import-json-input').value = '';
+    return;
+  }
   const reader = new FileReader();
   reader.onerror = () => showToast('读取备份失败，请换一个文件试试。');
   reader.onload = () => {
@@ -103,11 +110,15 @@ function importFile(file) {
         return Math.max(max, num);
       }, 6);
       const nextSequence = Math.max(maxSeq + 1, parseInt(parsed.nextSequence, 10) || maxSeq + 1);
-      replaceArchive(sanitized, nextSequence, Array.isArray(parsed.favorites) ? parsed.favorites : []);
+      const saved = replaceArchive(sanitized, nextSequence, Array.isArray(parsed.favorites) ? parsed.favorites : []);
+      if (!saved) return;
       renderCounts();
       renderInsights();
       renderSummary();
-      showToast(`已恢复 ${sanitized.length} 件馆藏。`);
+      const skipped = list.length - sanitized.length;
+      showToast(skipped
+        ? `已恢复 ${sanitized.length} 件，跳过 ${skipped} 件无法识别的记录。`
+        : `已恢复 ${sanitized.length} 件馆藏。`);
     } catch (err) {
       console.error(err);
       showToast('无法解析这个 JSON。请确认它是本馆导出的备份。');
@@ -136,11 +147,32 @@ function onReset() {
   resetArmed = false;
   button.textContent = '恢复开馆馆藏';
   button.classList.remove('btn-danger-outline');
-  resetArchive();
+  if (!resetArchive()) return;
   renderCounts();
   renderInsights();
   renderSummary();
   showToast('已恢复 6 件开馆馆藏。');
+}
+
+function armImport() {
+  const button = document.getElementById('btn-import-json');
+  if (!importArmed) {
+    importArmed = true;
+    button.textContent = '再点一次确认覆盖';
+    button.classList.add('btn-danger-outline');
+    clearTimeout(importTimer);
+    importTimer = setTimeout(() => {
+      importArmed = false;
+      button.textContent = '从备份恢复';
+      button.classList.remove('btn-danger-outline');
+    }, 4200);
+    return false;
+  }
+  clearTimeout(importTimer);
+  importArmed = false;
+  button.textContent = '从备份恢复';
+  button.classList.remove('btn-danger-outline');
+  return true;
 }
 
 export function refreshArchive() {
@@ -152,7 +184,10 @@ export function refreshArchive() {
 export function mountArchive() {
   refreshArchive();
 document.getElementById('btn-export-json').addEventListener('click', exportJson);
-document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('import-json-input').click());
+document.getElementById('btn-import-json').addEventListener('click', () => {
+  if (!armImport()) return;
+  document.getElementById('import-json-input').click();
+});
 document.getElementById('import-json-input').addEventListener('change', (event) => {
   const file = event.target.files && event.target.files[0];
   if (file) importFile(file);

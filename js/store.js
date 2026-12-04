@@ -78,6 +78,46 @@ function extractMaxSequence(exhibits) {
   return maxSeq;
 }
 
+function dedupeIds(exhibits) {
+  const seen = new Set();
+  return exhibits.map((item, index) => {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      return item;
+    }
+    const id = `${item.id}-${index}`;
+    seen.add(id);
+    return { ...item, id };
+  });
+}
+
+function snapshotArchive() {
+  return {
+    exhibits: state.exhibits.map((item) => ({ ...item })),
+    favorites: state.favorites.slice(),
+    nextSequence: state.nextSequence
+  };
+}
+
+function restoreArchive(snap) {
+  state.exhibits = snap.exhibits;
+  state.favorites = snap.favorites;
+  state.nextSequence = snap.nextSequence;
+}
+
+export function commitArchive(mutator) {
+  const snap = snapshotArchive();
+  try {
+    mutator();
+  } catch (err) {
+    restoreArchive(snap);
+    throw err;
+  }
+  if (saveState()) return true;
+  restoreArchive(snap);
+  return false;
+}
+
 function loadPrefs() {
   try {
     const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
@@ -113,7 +153,7 @@ export function loadArchive() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.exhibits) && parsed.exhibits.length > 0) {
-        const sanitized = parsed.exhibits.map((item, idx) => sanitizeExhibit(item, idx + 1)).filter(Boolean);
+        const sanitized = dedupeIds(parsed.exhibits.map((item, idx) => sanitizeExhibit(item, idx + 1)).filter(Boolean));
         if (sanitized.length > 0) {
           state.exhibits = sanitized;
           const computedNext = extractMaxSequence(sanitized) + 1;
@@ -163,10 +203,11 @@ export function isFavorite(id) {
 }
 
 export function toggleFavorite(id) {
-  const index = state.favorites.indexOf(id);
-  if (index >= 0) state.favorites.splice(index, 1);
-  else state.favorites.push(id);
-  saveState();
+  commitArchive(() => {
+    const index = state.favorites.indexOf(id);
+    if (index >= 0) state.favorites.splice(index, 1);
+    else state.favorites.push(id);
+  });
   return state.favorites.includes(id);
 }
 
@@ -190,19 +231,22 @@ export function renderCounts() {
 }
 
 export function replaceArchive(exhibits, nextSequence, favorites) {
-  state.exhibits = exhibits;
-  state.nextSequence = nextSequence;
-  const known = new Set(exhibits.map((item) => item.id));
-  state.favorites = (favorites || []).filter((id) => known.has(id));
-  return saveState();
+  return commitArchive(() => {
+    const unique = dedupeIds(exhibits);
+    state.exhibits = unique;
+    state.nextSequence = nextSequence;
+    const known = new Set(unique.map((item) => item.id));
+    state.favorites = (favorites || []).filter((id) => typeof id === 'string' && known.has(id));
+  });
 }
 
 export function resetArchive() {
-  state.exhibits = cloneDefaults();
-  state.nextSequence = 7;
-  const keep = new Set(state.exhibits.map((item) => item.id));
-  state.favorites = state.favorites.filter((id) => keep.has(id));
-  return saveState();
+  return commitArchive(() => {
+    const keep = new Set(cloneDefaults().map((item) => item.id));
+    state.exhibits = cloneDefaults();
+    state.nextSequence = 7;
+    state.favorites = state.favorites.filter((id) => keep.has(id));
+  });
 }
 
 export function registerVisit() {

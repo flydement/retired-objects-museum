@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#view-hall">跳到主要内容</a>
+  <a class="skip-link" href="#top">跳到主要内容</a>
   <div class="site-shell">
     <header class="site-header" id="site-header">
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -40,11 +40,11 @@
             <span class="brand-sub">Museum of Retired Objects</span>
           </span>
         </button>
-        <nav class="main-nav" id="site-nav" aria-label="主导航">
-          <button type="button" class="nav-tab is-active" data-view="hall" aria-selected="true">今日</button>
-          <button type="button" class="nav-tab" data-view="gallery" aria-selected="false">策展厅 <span class="nav-badge" id="nav-count">6</span></button>
-          <button type="button" class="nav-tab" data-view="ceremony" aria-selected="false">退役仪式</button>
-          <button type="button" class="nav-tab" data-view="archive" aria-selected="false">馆务</button>
+        <nav class="main-nav" id="site-nav" aria-label="主导航" role="tablist">
+          <button type="button" class="nav-tab is-active" id="tab-hall" data-view="hall" role="tab" aria-selected="true" aria-controls="view-hall" tabindex="0">今日</button>
+          <button type="button" class="nav-tab" id="tab-gallery" data-view="gallery" role="tab" aria-selected="false" aria-controls="view-gallery" tabindex="-1">策展厅 <span class="nav-badge" id="nav-count">6</span></button>
+          <button type="button" class="nav-tab" id="tab-ceremony" data-view="ceremony" role="tab" aria-selected="false" aria-controls="view-ceremony" tabindex="-1">退役仪式<span class="draft-mark" id="ceremony-draft-mark" hidden><span class="sr-only">，未完成</span></span></button>
+          <button type="button" class="nav-tab" id="tab-archive" data-view="archive" role="tab" aria-selected="false" aria-controls="view-archive" tabindex="-1">馆务</button>
         </nav>
         <div class="header-tools">
           <span class="open-pill"><i aria-hidden="true"></i>开馆中</span>
@@ -57,8 +57,8 @@
       </div>
     </header>
 
-    <main class="app-main" id="top">
-      <section id="view-hall" class="view-panel is-active" aria-label="今日">
+    <main class="app-main" id="top" tabindex="-1">
+      <section id="view-hall" class="view-panel is-active" role="tabpanel" aria-labelledby="tab-hall">
         <section class="hero-section" aria-labelledby="hero-heading">
           <div class="hero-watermark" aria-hidden="true">退</div>
           <div class="container hero-layout">
@@ -102,7 +102,7 @@
         </section>
       </section>
 
-      <section id="view-gallery" class="view-panel" aria-label="策展厅">
+      <section id="view-gallery" class="view-panel" role="tabpanel" aria-labelledby="tab-gallery">
         <div class="page-main">
 <div class="container">
         <div class="section-head">
@@ -151,7 +151,7 @@
         </div>
       </section>
 
-      <section id="view-ceremony" class="view-panel" aria-label="退役仪式">
+      <section id="view-ceremony" class="view-panel" role="tabpanel" aria-labelledby="tab-ceremony">
         <div class="page-main"><div class="container">
           <div class="section-head">
             <div class="section-index" aria-hidden="true">仪</div>
@@ -260,7 +260,7 @@
         </div></div>
       </section>
 
-      <section id="view-archive" class="view-panel" aria-label="馆务">
+      <section id="view-archive" class="view-panel" role="tabpanel" aria-labelledby="tab-archive">
         <div class="page-main">
 <div class="container">
         <div class="section-head">

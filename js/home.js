@@ -27,12 +27,17 @@ function renderSpotlight() {
       <h2 class="feature-title">${escapeHtml(exhibit.name)}</h2>
       <p class="feature-eulogy">“${escapeHtml(exhibit.eulogy)}”</p>
       <p class="feature-kicker" style="margin-top:10px"><span>服役 ${escapeHtml(dur.yearsLabel)}</span><span>❀ ${exhibit.tributes}</span></p>
+      <button type="button" class="feature-open">查看这件展签</button>
     </div>`;
   host.querySelector('#hero-shuffle').addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
     spotlight.shift += 1;
     renderSpotlight();
+  });
+  host.querySelector('.feature-open').addEventListener('click', (event) => {
+    event.stopPropagation();
+    openExhibit(exhibit.id);
   });
   host.onclick = (event) => {
     if (event.target.closest('button')) return;

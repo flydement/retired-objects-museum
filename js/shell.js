@@ -15,16 +15,6 @@ export function applyTheme() {
   if (meta) meta.setAttribute('content', night ? '#10141b' : '#efe8dc');
 }
 
-function closeMobileNav() {
-  const nav = document.getElementById('site-nav');
-  const toggle = document.getElementById('nav-toggle');
-  if (!nav || !toggle) return;
-  nav.classList.remove('is-open');
-  toggle.setAttribute('aria-expanded', 'false');
-  const label = toggle.querySelector('.sr-only');
-  if (label) label.textContent = '打开菜单';
-}
-
 function onScroll() {
   const header = document.getElementById('site-header');
   const bar = document.getElementById('scroll-progress');
@@ -46,10 +36,33 @@ export function renderHeroDate() {
   el.textContent = `周${weeks[now.getDay()]} · ${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 · 馆门已开`;
 }
 
-export function initShell() {
+function watchHeader() {
+  const header = document.getElementById('site-header');
+  if (!header) return;
+  const mobileQuery = window.matchMedia('(max-width: 860px)');
+  const apply = () => {
+    if (!mobileQuery.matches) {
+      document.documentElement.style.removeProperty('--header-h');
+      return;
+    }
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    if (height > 0) document.documentElement.style.setProperty('--header-h', `${height}px`);
+  };
+  apply();
+  mobileQuery.addEventListener('change', apply);
+  if (typeof ResizeObserver === 'undefined') {
+    window.addEventListener('resize', apply);
+    return;
+  }
+  const observer = new ResizeObserver(apply);
+  observer.observe(header);
+}
+
+export function initShell(hooks = {}) {
   applyTheme();
   registerVisit();
   renderHeroDate();
+  watchHeader();
   onScroll();
 
   const toggle = document.getElementById('theme-toggle');
@@ -61,41 +74,27 @@ export function initShell() {
     });
   }
 
-  const navToggle = document.getElementById('nav-toggle');
-  const nav = document.getElementById('site-nav');
-  if (navToggle && nav) {
-    navToggle.addEventListener('click', () => {
-      const open = !nav.classList.contains('is-open');
-      nav.classList.toggle('is-open', open);
-      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      const label = navToggle.querySelector('.sr-only');
-      if (label) label.textContent = open ? '关闭菜单' : '打开菜单';
-    });
-    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMobileNav));
-  }
-
   const back = document.getElementById('back-top');
-  if (back) back.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  if (back) {
+    back.addEventListener('click', () => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
   window.addEventListener('scroll', onScroll, { passive: true });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      if (nav && nav.classList.contains('is-open')) {
-        closeMobileNav();
-        return;
-      }
       const open = [...document.querySelectorAll('.modal-backdrop.is-open')].pop();
       if (open) closeModal(open);
       return;
     }
     if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      const search = document.getElementById('gallery-search-input');
-      if (!search) return;
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (document.querySelector('.modal-backdrop.is-open')) return;
       event.preventDefault();
-      search.focus();
+      if (hooks.onSearch) hooks.onSearch();
     }
   });
 }

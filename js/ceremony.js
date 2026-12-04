@@ -1,6 +1,6 @@
 import { escapeHtml } from './html.js';
 import { bindModalDismiss, closeModal, openModal } from './modal.js';
-import { Catalog, findExhibit, renderCounts, saveState, state, todayIsoDate } from './store.js';
+import { Catalog, commitArchive, findExhibit, renderCounts, state, todayIsoDate } from './store.js';
 import { showToast } from './toast.js';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -96,6 +96,7 @@ function renderPreview() {
     dom.previewMode.textContent = desk.mediaMode === 'upload' ? '还没有照片，先用线描占位' : '静物线描';
   }
   dom.previewTitle.textContent = dom.name.value.trim() || '未命名旧物';
+  syncDraftMark();
 }
 
 function updateDuration() {
@@ -125,6 +126,22 @@ function clearInvalid() {
   [dom.name, dom.startYear, dom.endYear, dom.highlight, dom.eulogy].forEach((el) => el.classList.remove('is-invalid'));
 }
 
+function draftPending() {
+  return Boolean(
+    desk.editingId
+    || desk.ceremonyStep > 1
+    || desk.uploadedPhotoDataUrl
+    || dom.name.value.trim()
+    || dom.highlight.value.trim()
+    || dom.eulogy.value.trim()
+  );
+}
+
+function syncDraftMark() {
+  const mark = document.getElementById('ceremony-draft-mark');
+  if (mark) mark.hidden = !draftPending();
+}
+
 function renderStep() {
   dom.step1.hidden = desk.ceremonyStep !== 1;
   dom.step2.hidden = desk.ceremonyStep !== 2;
@@ -138,6 +155,7 @@ function renderStep() {
     if (step === desk.ceremonyStep) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
   });
+  syncDraftMark();
 }
 
 function goToStep(target) {
@@ -324,8 +342,10 @@ function commitExhibit() {
       return;
     }
     const prev = state.exhibits[index];
-    state.exhibits[index] = { ...prev, ...fields };
-    saveState();
+    const saved = commitArchive(() => {
+      state.exhibits[index] = { ...prev, ...fields };
+    });
+    if (!saved) return;
     const savedId = prev.id;
     resetForm();
     showToast(`已修订 ${prev.catalogNo} 的馆藏详签。`);
@@ -340,9 +360,11 @@ function commitExhibit() {
     isBuiltIn: false,
     retiredAt: todayIsoDate()
   };
-  state.exhibits.unshift(created);
-  state.nextSequence += 1;
-  saveState();
+  const saved = commitArchive(() => {
+    state.exhibits.unshift(created);
+    state.nextSequence += 1;
+  });
+  if (!saved) return;
   resetForm();
   renderCounts();
   openStamp(created);
@@ -394,6 +416,12 @@ function compressImageFile(file) {
 
 async function handlePhoto(file) {
   if (!file) return;
+  if (file.size > 12 * 1024 * 1024) {
+    dom.fileInput.value = '';
+    dom.uploadStatus.textContent = '照片超过 12 MB';
+    showToast('这张照片超过 12 MB，请换一张小一些的。');
+    return;
+  }
   dom.uploadStatus.textContent = '正在压缩照片…';
   try {
     const result = await compressImageFile(file);
@@ -446,6 +474,11 @@ function bootForm() {
   renderPreview();
   renderStep();
   syncNextNo();
+}
+
+export function refreshCeremony() {
+  syncNextNo();
+  syncDraftMark();
 }
 
 export function startEdit(id) {
@@ -551,6 +584,9 @@ dom.form.addEventListener('submit', (event) => {
   commitExhibit();
 });
 document.addEventListener('paste', (event) => {
+  const ceremony = document.getElementById('view-ceremony');
+  if (!ceremony || !ceremony.classList.contains('is-active')) return;
+  if (document.querySelector('.modal-backdrop.is-open')) return;
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (!event.clipboardData) return;

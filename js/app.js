@@ -1,16 +1,51 @@
 import { refreshArchive, mountArchive } from './archive.js';
-import { mountCeremony, startEdit } from './ceremony.js';
-import { refreshGallery, mountGallery } from './gallery.js';
+import { mountCeremony, refreshCeremony, startEdit } from './ceremony.js';
+import { applyGalleryHash, galleryHash, mountGallery, refreshGallery } from './gallery.js';
 import { refreshHall, mountHall } from './home.js';
 import { mountExhibit, openExhibit } from './exhibit.js';
+import { closeModal } from './modal.js';
 import { initShell } from './shell.js';
 import { loadArchive, renderCounts } from './store.js';
 
 const VIEWS = ['hall', 'gallery', 'ceremony', 'archive'];
+const TITLES = {
+  hall: '今日',
+  gallery: '策展厅',
+  ceremony: '退役仪式',
+  archive: '馆务'
+};
 
 function readView() {
-  const name = location.hash.replace('#', '');
-  return VIEWS.includes(name) ? name : 'hall';
+  const raw = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+  const name = raw.split('?')[0];
+  let decoded = name;
+  try {
+    decoded = decodeURIComponent(name);
+  } catch (err) {
+    decoded = name;
+  }
+  return VIEWS.includes(decoded) ? decoded : 'hall';
+}
+
+function sameHash(current, next) {
+  try {
+    return decodeURIComponent(current) === decodeURIComponent(next);
+  } catch (err) {
+    return current === next;
+  }
+}
+
+function viewHash(name) {
+  return name === 'gallery' ? galleryHash() : `#${name}`;
+}
+
+function scrollTop() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+}
+
+function closeOpenModals() {
+  [...document.querySelectorAll('.modal-backdrop.is-open')].reverse().forEach((modal) => closeModal(modal));
 }
 
 function applyView(view) {
@@ -18,24 +53,44 @@ function applyView(view) {
     const on = btn.dataset.view === view;
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.tabIndex = on ? 0 : -1;
   });
   document.querySelectorAll('.view-panel').forEach((panel) => {
     panel.classList.toggle('is-active', panel.id === `view-${view}`);
   });
   if (view === 'hall') refreshHall();
   if (view === 'gallery') refreshGallery();
+  if (view === 'ceremony') refreshCeremony();
   if (view === 'archive') refreshArchive();
+  if (view !== 'gallery') document.title = `${TITLES[view]} · 旧物退役博物馆`;
   renderCounts();
 }
 
-function switchView(view, historyMode) {
+function switchView(view, historyMode, options = {}) {
   const name = VIEWS.includes(view) ? view : 'hall';
+  closeOpenModals();
   applyView(name);
-  const hash = name === 'hall' ? '#hall' : `#${name}`;
-  if (historyMode === 'push' && location.hash !== hash) history.pushState({ view: name }, '', hash);
-  if (historyMode === 'replace') history.replaceState({ view: name }, '', hash);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  const hash = viewHash(name);
+  if (!sameHash(location.hash, hash)) {
+    const data = { view: name };
+    if (historyMode === 'push') history.pushState(data, '', hash);
+    if (historyMode === 'replace') history.replaceState(data, '', hash);
+  }
+  if (options.scroll !== false) scrollTop();
+}
+
+let historySync = 0;
+
+function syncFromHistory() {
+  const ticket = historySync + 1;
+  historySync = ticket;
+  queueMicrotask(() => {
+    if (ticket !== historySync) return;
+    closeOpenModals();
+    if (readView() === 'gallery') applyGalleryHash();
+    applyView(readView());
+    scrollTop();
+  });
 }
 
 function showExhibit(id, options) {
@@ -43,7 +98,13 @@ function showExhibit(id, options) {
 }
 
 loadArchive();
-initShell();
+initShell({
+  onSearch() {
+    if (readView() !== 'gallery') switchView('gallery', 'push', { scroll: false });
+    const search = document.getElementById('gallery-search-input');
+    if (search) search.focus();
+  }
+});
 mountHall(showExhibit);
 mountGallery();
 mountArchive();
@@ -83,9 +144,25 @@ document.querySelectorAll('.nav-tab, [data-switch-view]').forEach((btn) => {
   btn.addEventListener('click', () => switchView(btn.dataset.view || btn.dataset.switchView, 'push'));
 });
 
+document.getElementById('site-nav').addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') return;
+  const tabs = [...document.querySelectorAll('.nav-tab')];
+  const index = tabs.indexOf(document.activeElement);
+  if (index < 0) return;
+  event.preventDefault();
+  let next = index;
+  if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+  if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+  if (event.key === 'Home') next = 0;
+  if (event.key === 'End') next = tabs.length - 1;
+  tabs[next].focus();
+  switchView(tabs[next].dataset.view, 'push');
+});
+
 document.getElementById('brand-home').addEventListener('click', () => switchView('hall', 'push'));
 
 document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element)) return;
   const opener = event.target.closest('[data-open-exhibit]');
   if (!opener || event.target.closest('[data-fav]')) return;
   event.preventDefault();
@@ -93,6 +170,7 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
+  if (!(event.target instanceof Element)) return;
   const opener = event.target.closest('[data-open-exhibit]');
   if (!opener || event.target !== opener) return;
   if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -100,6 +178,6 @@ document.addEventListener('keydown', (event) => {
   showExhibit(opener.dataset.openExhibit);
 });
 
-window.addEventListener('popstate', () => applyView(readView()));
+window.addEventListener('popstate', syncFromHistory);
 
 switchView(readView(), 'replace');

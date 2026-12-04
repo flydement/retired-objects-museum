@@ -1,6 +1,6 @@
 import { visualMarkup } from './cards.js';
 import { bindModalDismiss, closeModal, openModal } from './modal.js';
-import { Catalog, findExhibit, isFavorite, saveState, state, toggleFavorite } from './store.js';
+import { Catalog, commitArchive, findExhibit, isFavorite, state, toggleFavorite } from './store.js';
 import { drawTicket, saveTicketPng } from './ticket.js';
 import { showToast } from './toast.js';
 
@@ -69,8 +69,10 @@ export function mountExhibit(nextHooks) {
   document.getElementById('detail-tribute-btn').addEventListener('click', () => {
     const current = findExhibit(currentId);
     if (!current) return;
-    current.tributes = (current.tributes || 0) + 1;
-    saveState();
+    const saved = commitArchive(() => {
+      current.tributes = (current.tributes || 0) + 1;
+    });
+    if (!saved) return;
     document.getElementById('detail-tribute-count').textContent = String(current.tributes);
     document.getElementById('detail-tribute-feedback').textContent = '已放下一枝素花。';
     const blossom = document.createElement('span');
@@ -152,9 +154,11 @@ export function mountExhibit(nextHooks) {
   confirmBtn.addEventListener('click', () => {
     const current = findExhibit(currentId);
     if (!current || current.isBuiltIn) return;
-    state.exhibits = state.exhibits.filter((item) => item.id !== current.id);
-    state.favorites = state.favorites.filter((id) => id !== current.id);
-    saveState();
+    const saved = commitArchive(() => {
+      state.exhibits = state.exhibits.filter((item) => item.id !== current.id);
+      state.favorites = state.favorites.filter((id) => id !== current.id);
+    });
+    if (!saved) return;
     closeModal(detailModal);
     showToast(`已将 ${current.catalogNo}「${current.name}」移出馆藏。`);
     hooks.onDeleted();

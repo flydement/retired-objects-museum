@@ -1,8 +1,6 @@
 import { bindFavoriteClicks, fillExhibitList } from './cards.js';
 import { escapeHtml } from './html.js';
-import { initShell } from './shell.js';
-import { Catalog, SORT_KEYS, findExhibit, loadArchive, savePrefs, serviceYears, state, toggleFavorite } from './store.js';
-import { showToast } from './toast.js';
+import { Catalog, SORT_KEYS, findExhibit, savePrefs, serviceYears, state, toggleFavorite } from './store.js';
 
 const PAGE_SIZE = 9;
 
@@ -15,17 +13,63 @@ const query = {
   page: 1
 };
 
-function readQuery() {
-  const params = new URLSearchParams(location.search);
-  query.cat = Catalog.CATEGORIES.includes(params.get('cat')) ? params.get('cat') : '全部';
+function hashParts() {
+  const raw = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+  const splitAt = raw.indexOf('?');
+  const name = splitAt >= 0 ? raw.slice(0, splitAt) : raw;
+  const qs = splitAt >= 0 ? raw.slice(splitAt + 1) : '';
+  let view = name;
+  try {
+    view = decodeURIComponent(name);
+  } catch (err) {
+    view = name;
+  }
+  return { view, params: new URLSearchParams(qs) };
+}
+
+export function galleryHash() {
+  const params = new URLSearchParams();
+  if (query.cat !== '全部') params.set('cat', query.cat);
+  const keyword = query.q.trim();
+  if (keyword) params.set('q', keyword);
+  if (query.sort !== 'display') params.set('sort', query.sort);
+  if (query.view !== 'grid') params.set('view', query.view);
+  if (query.fav) params.set('fav', '1');
+  if (query.page > 1) params.set('page', String(query.page));
+  const qs = params.toString();
+  return qs ? `#gallery?${qs}` : '#gallery';
+}
+
+export function applyGalleryHash() {
+  const { view, params } = hashParts();
+  if (view !== 'gallery') return;
+  const cat = params.get('cat');
+  query.cat = Catalog.CATEGORIES.includes(cat) ? cat : '全部';
   query.q = params.get('q') || '';
-  query.sort = SORT_KEYS.includes(params.get('sort')) ? params.get('sort') : state.sortKey;
-  query.view = params.get('view') === 'timeline' || params.get('view') === 'grid' ? params.get('view') : state.viewMode;
+  const sort = params.get('sort');
+  query.sort = SORT_KEYS.includes(sort) ? sort : 'display';
+  query.view = params.get('view') === 'timeline' ? 'timeline' : 'grid';
   query.fav = params.get('fav') === '1';
   query.page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
 }
 
-function writeQuery() {}
+function sameHash(current, next) {
+  try {
+    return decodeURIComponent(current) === decodeURIComponent(next);
+  } catch (err) {
+    return current === next;
+  }
+}
+
+function writeQuery(push) {
+  const panel = document.getElementById('view-gallery');
+  if (!panel || !panel.classList.contains('is-active')) return;
+  const next = galleryHash();
+  if (sameHash(location.hash, next)) return;
+  const data = { view: 'gallery' };
+  if (push) history.pushState(data, '', next);
+  else history.replaceState(data, '', next);
+}
 
 function visibleItems() {
   const q = query.q.trim().toLowerCase();
@@ -80,15 +124,27 @@ function renderPager(total) {
     return;
   }
   pager.hidden = false;
-  const link = (page, label) => `<button type="button" data-page="${page}">${label}</button>`;
-  const parts = [];
-  parts.push(query.page > 1 ? link(query.page - 1, '上一页') : '<span class="is-disabled">上一页</span>');
+  const wanted = new Set([1, pages, query.page - 1, query.page, query.page + 1].filter((page) => page >= 1 && page <= pages));
+  const sequence = [];
+  let previous = 0;
   for (let page = 1; page <= pages; page += 1) {
-    if (page === query.page) parts.push(`<span class="is-current" aria-current="page">${page}</span>`);
-    else if (page === 1 || page === pages || Math.abs(page - query.page) <= 1) parts.push(link(page, String(page)));
-    else if (page === 2 || page === pages - 1) parts.push('<span class="pager-gap">…</span>');
+    if (!wanted.has(page)) continue;
+    if (previous && page - previous > 1) sequence.push('gap');
+    sequence.push(page);
+    previous = page;
   }
-  parts.push(query.page < pages ? link(query.page + 1, '下一页') : '<span class="is-disabled">下一页</span>');
+  const parts = [];
+  parts.push(query.page > 1
+    ? `<button type="button" data-page="${query.page - 1}" aria-label="上一页">上一页</button>`
+    : '<span class="is-disabled">上一页</span>');
+  sequence.forEach((item) => {
+    if (item === 'gap') parts.push('<span class="pager-gap" aria-hidden="true">…</span>');
+    else if (item === query.page) parts.push(`<span class="is-current" aria-current="page">${item}</span>`);
+    else parts.push(`<button type="button" data-page="${item}" aria-label="第 ${item} 页">${item}</button>`);
+  });
+  parts.push(query.page < pages
+    ? `<button type="button" data-page="${query.page + 1}" aria-label="下一页">下一页</button>`
+    : '<span class="is-disabled">下一页</span>');
   pager.innerHTML = parts.join('');
 }
 
@@ -107,6 +163,13 @@ function render() {
   label.textContent = pages > 1
     ? `${prefix}${quoted}第 ${query.page} / ${pages} 页 · 本页 ${pageItems.length} 件 · 共 ${items.length} 件`
     : `${prefix}${quoted}共 ${items.length} 件`;
+  const galleryOpen = document.getElementById('view-gallery').classList.contains('is-active');
+  if (galleryOpen) {
+    const keyword = query.q.trim();
+    document.title = keyword
+      ? `「${keyword}」· 策展厅 · 旧物退役博物馆`
+      : '策展厅 · 旧物退役博物馆';
+  }
   document.getElementById('btn-clear-filters').hidden = query.cat === '全部' && !query.q.trim() && !query.fav;
 
   const grid = document.getElementById('exhibit-grid');
@@ -148,6 +211,7 @@ export function refreshGallery() {
 export function mountGallery() {
   query.sort = state.sortKey;
   query.view = state.viewMode;
+  if (hashParts().view === 'gallery') applyGalleryHash();
   render();
 
 document.getElementById('gallery-search-input').addEventListener('input', (event) => {
@@ -206,7 +270,12 @@ document.getElementById('gallery-pager').addEventListener('click', (event) => {
   const button = event.target.closest('[data-page]');
   if (!button) return;
   query.page = Number(button.dataset.page);
+  writeQuery(true);
   render();
+  const heading = document.getElementById('gallery-heading');
+  if (!heading) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 });
 
 document.getElementById('exhibit-grid').addEventListener('click', (event) => {
@@ -215,6 +284,7 @@ document.getElementById('exhibit-grid').addEventListener('click', (event) => {
   query.q = '';
   query.fav = false;
   query.page = 1;
+  writeQuery(true);
   render();
 });
 }
