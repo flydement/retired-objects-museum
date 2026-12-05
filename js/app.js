@@ -48,6 +48,15 @@ function closeOpenModals() {
   [...document.querySelectorAll('.modal-backdrop.is-open')].reverse().forEach((modal) => closeModal(modal));
 }
 
+function announceView(view) {
+  const live = document.getElementById('view-announce');
+  if (!live) return;
+  live.textContent = '';
+  queueMicrotask(() => {
+    live.textContent = `已进入${TITLES[view]}`;
+  });
+}
+
 function applyView(view) {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     const on = btn.dataset.view === view;
@@ -63,6 +72,7 @@ function applyView(view) {
   if (view === 'ceremony') refreshCeremony();
   if (view === 'archive') refreshArchive();
   if (view !== 'gallery') document.title = `${TITLES[view]} · 旧物退役博物馆`;
+  announceView(view);
   renderCounts();
 }
 
@@ -179,5 +189,19 @@ document.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('popstate', syncFromHistory);
+window.addEventListener('hashchange', syncFromHistory);
 
+const skip = document.querySelector('.skip-link');
+if (skip) {
+  skip.addEventListener('click', (event) => {
+    const main = document.getElementById('top');
+    if (!main) return;
+    event.preventDefault();
+    main.focus({ preventScroll: true });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    main.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+}
+
+if (readView() === 'gallery') applyGalleryHash();
 switchView(readView(), 'replace');

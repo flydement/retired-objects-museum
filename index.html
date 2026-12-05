@@ -6,6 +6,15 @@
   <title>旧物退役博物馆 · 温柔告别馆</title>
   <meta name="description" content="替陪伴过你的旧物办一场安静的退役。今日、策展厅、仪式和馆务在同一页里切换，一次只看一间。" />
   <meta name="theme-color" content="#f2f5f6" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="旧物退役博物馆" />
+  <meta property="og:title" content="旧物退役博物馆 · 温柔告别馆" />
+  <meta property="og:description" content="替陪伴过你的旧物办一场安静的退役。今日、策展厅、仪式和馆务在同一页里切换，一次只看一间。" />
+  <meta property="og:url" content="https://flydement.github.io/retired-objects-museum/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="旧物退役博物馆 · 温柔告别馆" />
+  <meta name="twitter:description" content="替陪伴过你的旧物办一场安静的退役。今日、策展厅、仪式和馆务在同一页里切换，一次只看一间。" />
   <link rel="canonical" href="https://flydement.github.io/retired-objects-museum/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F4F7F8'/%3E%3Crect x='5' y='5' width='22' height='22' rx='2' fill='none' stroke='%23C44536' stroke-width='1.6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='13' font-family='serif' fill='%23C44536'%3E退%3C/text%3E%3C/svg%3E" />
   <script>
@@ -29,6 +38,7 @@
 </head>
 <body>
   <a class="skip-link" href="#top">跳到主要内容</a>
+  <div id="view-announce" class="sr-only" aria-live="polite"></div>
   <div class="site-shell">
     <header class="site-header" id="site-header">
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -173,6 +183,10 @@
           <div class="edit-banner" id="edit-banner" hidden>
             <span id="edit-banner-text">正在修订馆藏详签</span>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-edit">取消修订</button>
+          </div>
+          <div class="edit-banner draft-banner" id="draft-banner" hidden>
+            <span id="draft-banner-text">这份退役草稿还留在本机，刷新或关掉标签页后再来也能接着写。</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-draft">清空草稿</button>
           </div>
           <p class="form-error" id="retire-form-error" role="alert"></p>
           <div class="ceremony-card">

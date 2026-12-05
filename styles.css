@@ -1200,6 +1200,14 @@ html[data-theme="night"] .view-btn.is-active {
   margin-bottom: 12px;
 }
 
+.draft-banner {
+  background: rgba(35, 66, 55, 0.1);
+}
+
+html[data-theme="night"] .draft-banner {
+  background: rgba(183, 215, 198, 0.12);
+}
+
 .form-error {
   min-height: 0;
   margin: 0 0 10px;
@@ -2358,7 +2366,15 @@ html[data-theme="night"] .pager .is-current {
 
 /* Single-page views, same idea as a tabbed hall ---------------------- */
 .view-panel { display: none; }
-.view-panel.is-active { display: block; }
+.view-panel.is-active {
+  display: block;
+  animation: view-enter 380ms var(--ease) both;
+}
+
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
 
 button.brand-mark {
   background: none;

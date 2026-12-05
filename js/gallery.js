@@ -46,9 +46,17 @@ export function applyGalleryHash() {
   const cat = params.get('cat');
   query.cat = Catalog.CATEGORIES.includes(cat) ? cat : '全部';
   query.q = params.get('q') || '';
-  const sort = params.get('sort');
-  query.sort = SORT_KEYS.includes(sort) ? sort : 'display';
-  query.view = params.get('view') === 'timeline' ? 'timeline' : 'grid';
+  if (params.has('sort')) {
+    const sort = params.get('sort');
+    query.sort = SORT_KEYS.includes(sort) ? sort : 'display';
+  } else {
+    query.sort = SORT_KEYS.includes(state.sortKey) ? state.sortKey : 'display';
+  }
+  if (params.has('view')) {
+    query.view = params.get('view') === 'timeline' ? 'timeline' : 'grid';
+  } else {
+    query.view = state.viewMode === 'timeline' ? 'timeline' : 'grid';
+  }
   query.fav = params.get('fav') === '1';
   query.page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
 }

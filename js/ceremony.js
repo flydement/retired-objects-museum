@@ -4,6 +4,7 @@ import { Catalog, commitArchive, findExhibit, renderCounts, state, todayIsoDate 
 import { showToast } from './toast.js';
 
 const CURRENT_YEAR = new Date().getFullYear();
+const DRAFT_KEY = 'mro_ceremony_draft_v1';
 const desk = {
   mediaMode: 'illustration',
   selectedIllustrationId: Catalog.ILLUSTRATIONS[0].id,
@@ -11,8 +12,10 @@ const desk = {
   categoryTouched: false,
   ceremonyStep: 1,
   editingId: null,
-  illusFilter: '全部'
+  illusFilter: '全部',
+  restoring: false
 };
+let draftTimer = 0;
 
 const dom = {
   stepper: document.getElementById('ceremony-stepper'),
@@ -104,6 +107,7 @@ function selectIllustration(illus, options = {}) {
   syncMedia();
   renderPicker();
   renderPreview();
+  scheduleDraftSave();
   if (!options.focus) return;
   const btn = document.getElementById(`illus-opt-${illus.id}`);
   if (!btn) return;
@@ -181,6 +185,163 @@ function draftPending() {
 function syncDraftMark() {
   const mark = document.getElementById('ceremony-draft-mark');
   if (mark) mark.hidden = !draftPending();
+  const banner = document.getElementById('draft-banner');
+  if (!banner) return;
+  const show = draftPending() && !desk.editingId;
+  banner.hidden = !show;
+  if (show) {
+    const text = document.getElementById('draft-banner-text');
+    if (text) {
+      text.textContent = desk.ceremonyStep > 1 || dom.name.value.trim()
+        ? '这份退役草稿还留在本机，刷新或关掉标签页后再来也能接着写。'
+        : '草稿已自动保存到本机。';
+    }
+  }
+}
+
+function clearDraftStorage() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch (err) {
+    /* ignore */
+  }
+}
+
+function readDraftStorage() {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (err) {
+    clearDraftStorage();
+    return null;
+  }
+}
+
+function writeDraftStorage(payload) {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+    return true;
+  } catch (err) {
+    if (!payload.uploadedPhotoDataUrl) return false;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...payload, uploadedPhotoDataUrl: null }));
+      return true;
+    } catch (inner) {
+      return false;
+    }
+  }
+}
+
+function collectDraft() {
+  const destination = dom.form.querySelector('input[name="destination"]:checked');
+  return {
+    editingId: desk.editingId,
+    mediaMode: desk.mediaMode,
+    selectedIllustrationId: desk.selectedIllustrationId,
+    uploadedPhotoDataUrl: desk.uploadedPhotoDataUrl,
+    categoryTouched: desk.categoryTouched,
+    ceremonyStep: desk.ceremonyStep,
+    illusFilter: desk.illusFilter,
+    name: dom.name.value,
+    category: dom.category.value,
+    startYear: dom.startYear.value,
+    endYear: dom.endYear.value,
+    highlight: dom.highlight.value,
+    eulogy: dom.eulogy.value,
+    destination: destination ? destination.value : '安心告别'
+  };
+}
+
+function saveDraftNow() {
+  if (desk.restoring) return;
+  if (!draftPending()) {
+    clearDraftStorage();
+    syncDraftMark();
+    return;
+  }
+  writeDraftStorage(collectDraft());
+  syncDraftMark();
+}
+
+function scheduleDraftSave() {
+  if (desk.restoring) return;
+  syncDraftMark();
+  window.clearTimeout(draftTimer);
+  draftTimer = window.setTimeout(saveDraftNow, 180);
+}
+
+function applyDraft(data) {
+  if (!data || typeof data !== 'object') return false;
+  desk.restoring = true;
+  try {
+    if (data.editingId) {
+      const exhibit = findExhibit(data.editingId);
+      if (!exhibit || exhibit.isBuiltIn) {
+        clearDraftStorage();
+        return false;
+      }
+      desk.editingId = exhibit.id;
+      dom.editBanner.hidden = false;
+      dom.editBannerText.textContent = `正在修订 ${exhibit.catalogNo}「${exhibit.name}」。保存后仍沿用原编号。`;
+      dom.submit.textContent = '保存修订';
+    }
+    desk.mediaMode = data.mediaMode === 'upload' ? 'upload' : 'illustration';
+    desk.selectedIllustrationId = Catalog.getIllustrationById(data.selectedIllustrationId).id;
+    desk.uploadedPhotoDataUrl = typeof data.uploadedPhotoDataUrl === 'string' ? data.uploadedPhotoDataUrl : null;
+    desk.categoryTouched = Boolean(data.categoryTouched);
+    desk.illusFilter = Catalog.CATEGORIES.includes(data.illusFilter) ? data.illusFilter : '全部';
+    desk.ceremonyStep = Math.min(3, Math.max(1, Number(data.ceremonyStep) || 1));
+    if (typeof data.name === 'string') dom.name.value = data.name;
+    if (Catalog.CATEGORIES.includes(data.category)) dom.category.value = data.category;
+    if (data.startYear != null) dom.startYear.value = String(data.startYear);
+    if (data.endYear != null) dom.endYear.value = String(data.endYear);
+    if (typeof data.highlight === 'string') dom.highlight.value = data.highlight;
+    if (typeof data.eulogy === 'string') dom.eulogy.value = data.eulogy;
+    const radio = dom.form.querySelector(`input[name="destination"][value="${CSS.escape(data.destination || '安心告别')}"]`);
+    if (radio) radio.checked = true;
+    dom.uploadStatus.textContent = desk.uploadedPhotoDataUrl ? '已恢复草稿中的照片' : '尚未上传照片';
+    dom.clearPhoto.hidden = !desk.uploadedPhotoDataUrl;
+    syncMedia();
+    applyIllusFilter();
+    renderPreview();
+    updateDuration();
+    updateCounts();
+    syncNextNo();
+    if (desk.ceremonyStep === 3) {
+      const name = dom.name.value.trim();
+      const startYear = parseInt(dom.startYear.value, 10);
+      const endYear = parseInt(dom.endYear.value, 10);
+      const highlight = dom.highlight.value.trim();
+      const eulogy = dom.eulogy.value.trim();
+      const destination = dom.form.querySelector('input[name="destination"]:checked');
+      const ready = name
+        && Number.isFinite(startYear)
+        && Number.isFinite(endYear)
+        && endYear >= startYear
+        && destination
+        && highlight
+        && eulogy;
+      if (!ready) desk.ceremonyStep = 2;
+    }
+    renderStep();
+    if (desk.ceremonyStep === 3) renderReview();
+    dom.error.textContent = '';
+    clearInvalid();
+    return draftPending();
+  } finally {
+    desk.restoring = false;
+  }
+}
+
+function restoreDraft() {
+  const data = readDraftStorage();
+  if (!data) return false;
+  const ok = applyDraft(data);
+  if (ok) showToast(data.editingId ? '已恢复未完成的修订草稿。' : '已恢复未完成的退役草稿。');
+  else clearDraftStorage();
+  syncDraftMark();
+  return ok;
 }
 
 function renderStep() {
@@ -206,6 +367,7 @@ function goToStep(target) {
   renderStep();
   if (next === 3) renderReview();
   if (next !== 2) dom.error.textContent = '';
+  scheduleDraftSave();
   const anchor = document.querySelector('.ceremony-top');
   if (anchor) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -305,6 +467,7 @@ function resetForm() {
   dom.submit.textContent = '加盖印章，正式入馆';
   dom.error.textContent = '';
   clearInvalid();
+  clearDraftStorage();
   syncMedia();
   applyIllusFilter();
   renderPreview();
@@ -343,6 +506,7 @@ function beginEdit(exhibit) {
   updateCounts();
   syncNextNo();
   goToStep(2);
+  scheduleDraftSave();
 }
 
 function openStamp(exhibit) {
@@ -474,6 +638,7 @@ async function handlePhoto(file) {
     renderPreview();
     dom.uploadStatus.textContent = `已压缩为 ${result.width}×${result.height}，约 ${result.approxKb} KB`;
     dom.clearPhoto.hidden = false;
+    scheduleDraftSave();
     showToast('照片已放上留影台。');
   } catch (err) {
     dom.uploadStatus.textContent = err.message || '图片处理失败';
@@ -511,6 +676,7 @@ function bootForm() {
     chip.addEventListener('click', () => {
       desk.illusFilter = cat;
       applyIllusFilter();
+      scheduleDraftSave();
     });
     dom.illusFilters.appendChild(chip);
   });
@@ -591,6 +757,7 @@ export function startEdit(id) {
 export function mountCeremony(nextHooks) {
   hooks = nextHooks;
   bootForm();
+  restoreDraft();
   bindModalDismiss(dom.stampModal);
 
 dom.stepper.addEventListener('click', (event) => {
@@ -606,15 +773,21 @@ document.getElementById('btn-cancel-edit').addEventListener('click', () => {
   resetForm();
   if (id) hooks.onEdited(id);
 });
+document.getElementById('btn-clear-draft').addEventListener('click', () => {
+  resetForm();
+  showToast('草稿已清空。');
+});
 dom.modeIllustration.addEventListener('click', () => {
   desk.mediaMode = 'illustration';
   syncMedia();
   renderPreview();
+  scheduleDraftSave();
 });
 dom.modeUpload.addEventListener('click', () => {
   desk.mediaMode = 'upload';
   syncMedia();
   renderPreview();
+  scheduleDraftSave();
 });
 dom.dropzone.addEventListener('click', () => dom.fileInput.click());
 dom.dropzone.addEventListener('keydown', (event) => {
@@ -649,30 +822,38 @@ dom.clearPhoto.addEventListener('click', () => {
   dom.uploadStatus.textContent = '已清除照片';
   dom.clearPhoto.hidden = true;
   renderPreview();
+  scheduleDraftSave();
 });
 dom.name.addEventListener('input', () => {
   dom.name.classList.remove('is-invalid');
   renderPreview();
+  scheduleDraftSave();
 });
 dom.category.addEventListener('change', () => {
   desk.categoryTouched = true;
+  scheduleDraftSave();
 });
 dom.startYear.addEventListener('input', () => {
   dom.startYear.classList.remove('is-invalid');
   updateDuration();
+  scheduleDraftSave();
 });
 dom.endYear.addEventListener('input', () => {
   dom.endYear.classList.remove('is-invalid');
   updateDuration();
+  scheduleDraftSave();
 });
 dom.highlight.addEventListener('input', () => {
   dom.highlight.classList.remove('is-invalid');
   updateCounts();
+  scheduleDraftSave();
 });
 dom.eulogy.addEventListener('input', () => {
   dom.eulogy.classList.remove('is-invalid');
   updateCounts();
+  scheduleDraftSave();
 });
+dom.destinations.addEventListener('change', () => scheduleDraftSave());
 dom.form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (desk.ceremonyStep < 3) {
@@ -680,6 +861,15 @@ dom.form.addEventListener('submit', (event) => {
     return;
   }
   commitExhibit();
+});
+window.addEventListener('beforeunload', (event) => {
+  if (!draftPending()) return;
+  saveDraftNow();
+  event.preventDefault();
+  event.returnValue = '';
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveDraftNow();
 });
 document.addEventListener('paste', (event) => {
   const ceremony = document.getElementById('view-ceremony');

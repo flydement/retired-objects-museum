@@ -16,6 +16,7 @@ function renderSpotlight() {
   const exhibit = items[Math.abs(Math.floor(Date.now() / 86400000) + spotlight.shift) % items.length];
   const dur = Catalog.computeServiceDuration(exhibit.startYear, exhibit.endYear);
   host.dataset.category = exhibit.category;
+  host.setAttribute('aria-label', `今日镇馆之宝：${exhibit.name}`);
   host.innerHTML = `
     <div class="feature-stage">
       <span class="feature-flag">今日镇馆</span>
@@ -24,7 +25,7 @@ function renderSpotlight() {
     </div>
     <div class="feature-body">
       <div class="feature-kicker"><span>${escapeHtml(exhibit.catalogNo)} · ${escapeHtml(exhibit.category)}</span><span>${exhibit.startYear}—${exhibit.endYear}</span></div>
-      <h2 class="feature-title">${escapeHtml(exhibit.name)}</h2>
+      <h2 class="feature-title" id="hero-feature-title">${escapeHtml(exhibit.name)}</h2>
       <p class="feature-eulogy">“${escapeHtml(exhibit.eulogy)}”</p>
       <p class="feature-kicker" style="margin-top:10px"><span>服役 ${escapeHtml(dur.yearsLabel)}</span><span>❀ ${exhibit.tributes}</span></p>
       <button type="button" class="feature-open">查看这件展签</button>
