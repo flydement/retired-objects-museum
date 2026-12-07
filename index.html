@@ -123,30 +123,37 @@
             <p class="section-desc">点开卡片看展签。每页九件，馆藏变多时用翻页，不用把整馆拉成一条长卷。</p>
           </div>
         </div>
-        <div class="curatorial-bar" role="region" aria-label="展品筛选与搜索">
-          <div class="category-tabs" id="category-tabs" role="tablist" aria-label="按分类筛选展品"></div>
-          <div class="toolbar-cluster">
-            <button type="button" class="chip-toggle" id="favorites-only-btn" aria-pressed="false">只看心头</button>
-            <label class="sort-label"><span class="sr-only">排序</span>
-              <select id="gallery-sort" class="sort-select">
-                <option value="display">陈列顺序</option>
-                <option value="years">服役最久</option>
-                <option value="tributes">致敬最多</option>
-                <option value="end">最近退役</option>
-                <option value="start">启程年份</option>
-                <option value="name">名称</option>
-              </select>
-            </label>
-            <div class="view-toggle" role="group" aria-label="浏览方式">
-              <button type="button" class="view-btn is-active" id="view-grid-btn" aria-pressed="true">展柜</button>
-              <button type="button" class="view-btn" id="view-timeline-btn" aria-pressed="false">年表</button>
-            </div>
+        <div class="curatorial-bar" id="curatorial-bar" role="region" aria-label="展品筛选与搜索">
+          <div class="curatorial-primary">
+            <button type="button" class="chip-toggle filters-toggle" id="gallery-filters-toggle" aria-expanded="false" aria-controls="gallery-filters-panel">
+              筛选<span data-filter-mark hidden aria-hidden="true">·</span>
+            </button>
             <div class="search-wrap">
               <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.4"/><line x1="13.6" y1="13.6" x2="17.5" y2="17.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
               <label for="gallery-search-input" class="sr-only">搜索馆藏旧物</label>
               <input type="search" id="gallery-search-input" class="search-input" placeholder="搜索名称、感言或编号" autocomplete="off" />
               <kbd class="search-kbd" aria-hidden="true">/</kbd>
               <button type="button" id="gallery-search-clear" class="search-clear" aria-label="清空搜索" hidden>×</button>
+            </div>
+          </div>
+          <div class="curatorial-extras" id="gallery-filters-panel">
+            <div class="category-tabs" id="category-tabs" role="tablist" aria-label="按分类筛选展品"></div>
+            <div class="toolbar-cluster">
+              <button type="button" class="chip-toggle" id="favorites-only-btn" aria-pressed="false">只看心头</button>
+              <label class="sort-label"><span class="sr-only">排序</span>
+                <select id="gallery-sort" class="sort-select">
+                  <option value="display">陈列顺序</option>
+                  <option value="years">服役最久</option>
+                  <option value="tributes">致敬最多</option>
+                  <option value="end">最近退役</option>
+                  <option value="start">启程年份</option>
+                  <option value="name">名称</option>
+                </select>
+              </label>
+              <div class="view-toggle" role="group" aria-label="浏览方式">
+                <button type="button" class="view-btn is-active" id="view-grid-btn" aria-pressed="true">展柜</button>
+                <button type="button" class="view-btn" id="view-timeline-btn" aria-pressed="false">年表</button>
+              </div>
             </div>
           </div>
         </div>
@@ -383,14 +390,14 @@
         <div class="ticket-modal-header">
           <p class="section-kicker">Commemorative Pass</p>
           <h2 class="ticket-modal-title" id="ticket-modal-title">旧物退役纪念门票</h2>
-          <p class="ticket-modal-sub">棉纸底、票根缺口、虚线副券与朱红印章，保存为一张透明底的高清图片。</p>
+          <p class="ticket-modal-sub">棉纸底、票根缺口、虚线副券与朱红印章。手机上可唤起系统分享，电脑上会下载高清 PNG。</p>
         </div>
         <div class="ticket-canvas-stage"><canvas id="ticket-canvas" width="1600" height="680" aria-label="旧物退役纪念门票预览"></canvas></div>
         <div class="ticket-modal-footer">
           <span class="ticket-spec">1600 × 680 · PNG</span>
           <div class="ticket-btn-group">
             <button type="button" class="btn btn-outline" data-close-modal>返回展签</button>
-            <button type="button" class="btn btn-cinnabar" id="btn-download-ticket">保存纪念门票</button>
+            <button type="button" class="btn btn-cinnabar" id="btn-download-ticket">保存或分享纪念门票</button>
           </div>
         </div>
       </div>

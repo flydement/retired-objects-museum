@@ -1,6 +1,6 @@
 import { refreshArchive, mountArchive } from './archive.js';
 import { mountCeremony, refreshCeremony, startEdit } from './ceremony.js';
-import { applyGalleryHash, galleryHash, mountGallery, refreshGallery } from './gallery.js';
+import { applyGalleryHash, galleryHash, mountGallery, refreshGallery, revealFreshExhibit } from './gallery.js';
 import { refreshHall, mountHall } from './home.js';
 import { mountExhibit, openExhibit } from './exhibit.js';
 import { closeModal } from './modal.js';
@@ -117,21 +117,28 @@ initShell({
 });
 mountHall(showExhibit);
 mountGallery();
-mountArchive();
+function refreshAllRooms() {
+  refreshHall();
+  refreshGallery();
+  refreshArchive();
+  refreshCeremony();
+}
+
+mountArchive({
+  onMutated() {
+    refreshAllRooms();
+  }
+});
 mountExhibit({
   onEdit(id) {
     switchView('ceremony', 'push');
     startEdit(id);
   },
   onChanged() {
-    refreshHall();
-    refreshGallery();
-    refreshArchive();
+    refreshAllRooms();
   },
   onDeleted() {
-    refreshHall();
-    refreshGallery();
-    refreshArchive();
+    refreshAllRooms();
     switchView('gallery', 'push');
   }
 });
@@ -140,13 +147,12 @@ mountCeremony({
     showExhibit(id, options);
   },
   onEdited(id) {
-    refreshHall();
-    refreshGallery();
-    refreshArchive();
+    refreshAllRooms();
     showExhibit(id);
   },
-  onGallery() {
+  onGallery(id) {
     switchView('gallery', 'push');
+    if (id) revealFreshExhibit(id);
   }
 });
 

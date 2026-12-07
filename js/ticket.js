@@ -472,13 +472,70 @@ export async function drawTicket(canvas, exhibit) {
     ctx.restore();
   }
 
-export function saveTicketPng(canvas, exhibit) {
-  const url = canvas.toDataURL('image/png');
-  const a = document.createElement('a');
+function ticketFilename(exhibit) {
   const safeName = exhibit.name.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20);
+  return `旧物退役纪念门票_${exhibit.catalogNo}_${safeName}.png`;
+}
+
+function canvasToBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('无法生成纪念门票图片。'));
+      }, 'image/png');
+      return;
+    }
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const parts = dataUrl.split(',');
+      const binary = atob(parts[1] || '');
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      resolve(new Blob([bytes], { type: 'image/png' }));
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
   a.href = url;
-  a.download = `旧物退役纪念门票_${exhibit.catalogNo}_${safeName}.png`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/**
+ * Keep the commemorative ticket on the visitor's device.
+ * Prefers the system share sheet when files can be shared (common on phones),
+ * otherwise falls back to a Blob download.
+ * @returns {Promise<'shared'|'downloaded'|'aborted'>}
+ */
+export async function saveTicketPng(canvas, exhibit) {
+  const filename = ticketFilename(exhibit);
+  const blob = await canvasToBlob(canvas);
+  const file = typeof File === 'function'
+    ? new File([blob], filename, { type: 'image/png' })
+    : null;
+
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: `${exhibit.catalogNo} · ${exhibit.name}`,
+        text: `旧物退役博物馆纪念门票 · ${exhibit.name}`
+      });
+      return 'shared';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'aborted';
+    }
+  }
+
+  triggerDownload(blob, filename);
+  return 'downloaded';
 }

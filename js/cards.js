@@ -5,7 +5,7 @@ export function visualMarkup(exhibit) {
   if (exhibit.photoDataUrl) {
     return `<img src="${escapeHtml(exhibit.photoDataUrl)}" alt="${escapeHtml(exhibit.name)}" />`;
   }
-  return Catalog.getIllustrationById(exhibit.illustrationId).svg;
+  return Catalog.getIllustrationById(exhibit.illustrationId).svg.replace('<svg ', '<svg aria-hidden="true" ');
 }
 
 function favoriteButton(item) {
@@ -31,6 +31,8 @@ function gridCard(item, maxYears) {
   card.dataset.openExhibit = item.id;
   card.id = `exhibit-card-${item.id}`;
   card.dataset.category = item.category;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', `查看展签：${item.name}（${item.catalogNo}）`);
   card.innerHTML = `
     <div class="card-stage">
       ${visualMarkup(item)}
@@ -57,7 +59,7 @@ function timelineCard(item) {
   row.className = 'tl-item';
   row.innerHTML = `
     <div class="tl-marker" aria-hidden="true"></div>
-    <article class="tl-card" id="exhibit-card-${item.id}" tabindex="0" data-open-exhibit="${escapeHtml(item.id)}">
+    <article class="tl-card" id="exhibit-card-${item.id}" tabindex="0" role="button" aria-label="查看展签：${escapeHtml(item.name)}（${escapeHtml(item.catalogNo)}）" data-open-exhibit="${escapeHtml(item.id)}">
       <div class="tl-thumb">${visualMarkup(item)}</div>
       <div>
         <div class="tl-when">${item.startYear} — ${item.endYear} · ${escapeHtml(dur.yearsLabel)} · ${escapeHtml(item.destination)}</div>

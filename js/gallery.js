@@ -13,6 +13,9 @@ const query = {
   page: 1
 };
 
+let freshId = null;
+let filtersOpen = false;
+
 function hashParts() {
   const raw = location.hash.startsWith('#') ? location.hash.slice(1) : '';
   const splitAt = raw.indexOf('?');
@@ -157,6 +160,18 @@ function renderPager(total) {
   pager.innerHTML = parts.join('');
 }
 
+function syncFiltersToggle() {
+  const bar = document.getElementById('curatorial-bar');
+  const toggle = document.getElementById('gallery-filters-toggle');
+  if (!bar || !toggle) return;
+  const activeFilters = query.cat !== '全部' || query.fav || query.sort !== 'display' || query.view !== 'grid';
+  bar.classList.toggle('is-filters-open', filtersOpen);
+  toggle.setAttribute('aria-expanded', filtersOpen ? 'true' : 'false');
+  toggle.classList.toggle('is-on', activeFilters || filtersOpen);
+  const mark = toggle.querySelector('[data-filter-mark]');
+  if (mark) mark.hidden = !activeFilters;
+}
+
 function render() {
   const items = visibleItems();
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -190,10 +205,47 @@ function render() {
     grid.innerHTML = `<div class="empty-gallery"><p>${escapeHtml(reason)}</p><button type="button" class="btn btn-outline btn-sm js-reset-filters">显示全部馆藏</button></div>`;
   } else {
     fillExhibitList(grid, pageItems, query.view);
+    if (freshId) {
+      const card = document.getElementById(`exhibit-card-${freshId}`);
+      if (card) card.classList.add('is-fresh');
+    }
   }
   renderPager(items.length);
   renderTabs();
   syncControls();
+  syncFiltersToggle();
+}
+
+export function revealFreshExhibit(id) {
+  if (!id || !findExhibit(id)) return;
+  freshId = id;
+  query.cat = '全部';
+  query.q = '';
+  query.fav = false;
+  query.page = 1;
+  const items = visibleItems();
+  const index = items.findIndex((item) => item.id === id);
+  if (index >= 0) query.page = Math.floor(index / PAGE_SIZE) + 1;
+  writeQuery(true);
+  render();
+  requestAnimationFrame(() => {
+    const card = document.getElementById(`exhibit-card-${id}`);
+    if (!card) return;
+    card.classList.add('is-fresh');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    try {
+      card.focus({ preventScroll: true });
+    } catch (err) {
+      card.focus();
+    }
+  });
+  window.setTimeout(() => {
+    if (freshId !== id) return;
+    const card = document.getElementById(`exhibit-card-${id}`);
+    if (card) card.classList.remove('is-fresh');
+    freshId = null;
+  }, 5200);
 }
 
 function syncControls() {
@@ -222,6 +274,14 @@ export function mountGallery() {
   query.view = state.viewMode;
   if (hashParts().view === 'gallery') applyGalleryHash();
   render();
+
+const filtersToggle = document.getElementById('gallery-filters-toggle');
+if (filtersToggle) {
+  filtersToggle.addEventListener('click', () => {
+    filtersOpen = !filtersOpen;
+    syncFiltersToggle();
+  });
+}
 
 document.getElementById('gallery-search-input').addEventListener('input', (event) => {
   query.q = event.target.value;

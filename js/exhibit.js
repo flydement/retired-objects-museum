@@ -121,14 +121,19 @@ export function mountExhibit(nextHooks) {
     const current = findExhibit(currentId);
     if (current) openTicket(current);
   });
-  document.getElementById('btn-download-ticket').addEventListener('click', () => {
+  document.getElementById('btn-download-ticket').addEventListener('click', async () => {
     const current = findExhibit(currentId);
     if (!current) return;
+    const button = document.getElementById('btn-download-ticket');
+    button.disabled = true;
     try {
-      saveTicketPng(document.getElementById('ticket-canvas'), current);
-      showToast(`已保存 ${current.catalogNo} 纪念门票。`);
+      const result = await saveTicketPng(document.getElementById('ticket-canvas'), current);
+      if (result === 'shared') showToast(`已唤起系统分享 · ${current.catalogNo} 纪念门票。`);
+      else if (result === 'downloaded') showToast(`已保存 ${current.catalogNo} 纪念门票。`);
     } catch (err) {
       showToast('纪念门票导出失败，请重试。');
+    } finally {
+      button.disabled = false;
     }
   });
 

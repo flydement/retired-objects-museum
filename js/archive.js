@@ -12,6 +12,7 @@ import {
 } from './store.js';
 import { showToast } from './toast.js';
 
+let hooks = { onMutated() {} };
 let resetArmed = false;
 let resetTimer = null;
 let importArmed = false;
@@ -115,6 +116,7 @@ function importFile(file) {
       renderCounts();
       renderInsights();
       renderSummary();
+      if (hooks.onMutated) hooks.onMutated();
       const skipped = list.length - sanitized.length;
       showToast(skipped
         ? `已恢复 ${sanitized.length} 件，跳过 ${skipped} 件无法识别的记录。`
@@ -151,6 +153,7 @@ function onReset() {
   renderCounts();
   renderInsights();
   renderSummary();
+  if (hooks.onMutated) hooks.onMutated();
   showToast('已恢复 6 件开馆馆藏。');
 }
 
@@ -181,7 +184,8 @@ export function refreshArchive() {
   renderSummary();
 }
 
-export function mountArchive() {
+export function mountArchive(nextHooks = {}) {
+  hooks = nextHooks;
   refreshArchive();
 document.getElementById('btn-export-json').addEventListener('click', exportJson);
 document.getElementById('btn-import-json').addEventListener('click', () => {

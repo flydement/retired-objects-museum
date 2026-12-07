@@ -168,7 +168,11 @@ function updateCounts() {
 }
 
 function clearInvalid() {
-  [dom.name, dom.startYear, dom.endYear, dom.highlight, dom.eulogy].forEach((el) => el.classList.remove('is-invalid'));
+  [dom.name, dom.startYear, dom.endYear, dom.highlight, dom.eulogy].forEach((el) => {
+    el.classList.remove('is-invalid');
+    el.removeAttribute('aria-invalid');
+    el.removeAttribute('aria-describedby');
+  });
 }
 
 function draftPending() {
@@ -389,7 +393,11 @@ function validateStory() {
     renderStep();
     if (el) {
       el.classList.add('is-invalid');
-      el.focus();
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', 'retire-form-error');
+      el.focus({ preventScroll: true });
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     }
     return false;
   };
@@ -526,7 +534,7 @@ function openStamp(exhibit) {
   if (galleryBtn) {
     galleryBtn.onclick = () => {
       closeModal(dom.stampModal);
-      if (hooks.onGallery) hooks.onGallery();
+      if (hooks.onGallery) hooks.onGallery(exhibit.id);
     };
   }
   dom.seal.classList.remove('is-stamped');
