@@ -40,10 +40,6 @@ function renderSpotlight() {
     event.stopPropagation();
     openExhibit(exhibit.id);
   });
-  host.onclick = (event) => {
-    if (event.target.closest('button')) return;
-    openExhibit(exhibit.id);
-  };
 }
 
 function renderRecent() {

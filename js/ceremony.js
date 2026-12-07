@@ -205,6 +205,11 @@ function syncDraftMark() {
 
 function clearDraftStorage() {
   try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch (err) {
+    /* ignore */
+  }
+  try {
     sessionStorage.removeItem(DRAFT_KEY);
   } catch (err) {
     /* ignore */
@@ -213,7 +218,7 @@ function clearDraftStorage() {
 
 function readDraftStorage() {
   try {
-    const raw = sessionStorage.getItem(DRAFT_KEY);
+    const raw = localStorage.getItem(DRAFT_KEY) || sessionStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
     return JSON.parse(raw);
   } catch (err) {
@@ -223,18 +228,19 @@ function readDraftStorage() {
 }
 
 function writeDraftStorage(payload) {
-  try {
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
-    return true;
-  } catch (err) {
-    if (!payload.uploadedPhotoDataUrl) return false;
+  const tryWrite = (storage, data) => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...payload, uploadedPhotoDataUrl: null }));
+      storage.setItem(DRAFT_KEY, JSON.stringify(data));
       return true;
-    } catch (inner) {
+    } catch (err) {
       return false;
     }
-  }
+  };
+  if (tryWrite(localStorage, payload)) return true;
+  if (payload.uploadedPhotoDataUrl && tryWrite(localStorage, { ...payload, uploadedPhotoDataUrl: null })) return true;
+  if (tryWrite(sessionStorage, payload)) return true;
+  if (payload.uploadedPhotoDataUrl && tryWrite(sessionStorage, { ...payload, uploadedPhotoDataUrl: null })) return true;
+  return false;
 }
 
 function collectDraft() {
@@ -372,7 +378,7 @@ function goToStep(target) {
   if (next === 3) renderReview();
   if (next !== 2) dom.error.textContent = '';
   scheduleDraftSave();
-  const anchor = document.querySelector('.ceremony-top');
+  const anchor = document.querySelector('#view-ceremony .section-head') || document.querySelector('.ceremony-top');
   if (anchor) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     anchor.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });

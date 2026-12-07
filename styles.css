@@ -38,9 +38,10 @@ html[data-theme="night"] {
   --bg-deep: #0c1016;
   --ink: #f3f6f7;
   --ink-soft: #d5dee3;
-  --muted: #9aabb4;
+  --muted: #a6b6bf;
   --paper: #1a212c;
   --paper-2: #141b24;
+  --stage: #c8d2d8;
   --cinnabar: #e15a48;
   --cinnabar-deep: #c44536;
   --cinnabar-soft: rgba(225, 90, 72, 0.16);
@@ -496,6 +497,7 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
 }
 
 .feature-plinth {
+  position: relative;
   background: var(--paper);
   border-radius: 24px;
   overflow: hidden;
@@ -504,7 +506,11 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
   min-height: 460px;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
+}
+
+.feature-plinth:has(.feature-open:focus-visible) {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 3px;
 }
 
 .feature-stage {
@@ -528,6 +534,21 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
 .feature-plinth[data-category="出行"] .feature-stage { background-color: #e5eef4; }
 .feature-plinth[data-category="运动"] .feature-stage { background-color: #e7f0e8; }
 
+html[data-theme="night"] .feature-stage {
+  background-image: radial-gradient(circle at 50% 44%, rgba(255, 252, 246, 0.28), rgba(16, 20, 27, 0.2) 78%);
+  box-shadow: inset 0 0 28px rgba(10, 14, 20, 0.22);
+}
+
+html[data-theme="night"] .feature-plinth[data-category="器物"] .feature-stage { background-color: #c5cfd6; }
+html[data-theme="night"] .feature-plinth[data-category="数码"] .feature-stage { background-color: #c1cfc9; }
+html[data-theme="night"] .feature-plinth[data-category="衣物"] .feature-stage { background-color: #d3c5c8; }
+html[data-theme="night"] .feature-plinth[data-category="纸墨"] .feature-stage { background-color: #c5ced5; }
+html[data-theme="night"] .feature-plinth[data-category="纪念"] .feature-stage { background-color: #c3cfc9; }
+html[data-theme="night"] .feature-plinth[data-category="厨具"] .feature-stage { background-color: #c6cfd2; }
+html[data-theme="night"] .feature-plinth[data-category="玩具"] .feature-stage { background-color: #d2c4cb; }
+html[data-theme="night"] .feature-plinth[data-category="出行"] .feature-stage { background-color: #c2ced7; }
+html[data-theme="night"] .feature-plinth[data-category="运动"] .feature-stage { background-color: #c4d0c5; }
+
 .feature-stage svg { width: 74%; height: 74%; }
 .feature-stage img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -535,6 +556,7 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
   position: absolute;
   top: 16px;
   left: 16px;
+  z-index: 2;
   background: var(--ink);
   color: var(--paper);
   border-radius: 999px;
@@ -544,14 +566,15 @@ html[data-theme="night"] .theme-ico-sun { display: block; }
 }
 
 html[data-theme="night"] .feature-flag {
-  background: #f4f7f8;
-  color: #1c1915;
+  background: rgba(16, 20, 27, 0.88);
+  color: #f4f7f8;
 }
 
 .feature-shuffle {
   position: absolute;
   top: 16px;
   right: 16px;
+  z-index: 2;
   border: none;
   background: rgba(247, 249, 250, 0.94);
   color: #1c1915;
@@ -604,6 +627,15 @@ html[data-theme="night"] .feature-flag {
   font-size: 0.82rem;
 }
 
+.feature-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.feature-open:focus-visible { outline: none; }
+
 .feature-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .feature-loading { margin: 0; color: var(--muted); }
@@ -654,6 +686,7 @@ html[data-theme="night"] .feature-flag {
   gap: 16px 22px;
   align-items: end;
   margin-bottom: 28px;
+  scroll-margin-top: calc(var(--header-h) + 20px);
 }
 
 .section-index {
@@ -695,7 +728,7 @@ html[data-theme="night"] .feature-flag {
   z-index: 25;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 18px;
+  gap: 12px 18px;
   align-items: center;
   justify-content: space-between;
   padding: 12px 0 14px;
@@ -706,7 +739,8 @@ html[data-theme="night"] .feature-flag {
 
 .curatorial-primary {
   display: flex;
-  flex: 1 1 280px;
+  flex: 0 1 320px;
+  order: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -714,12 +748,17 @@ html[data-theme="night"] .feature-flag {
 }
 
 .curatorial-extras {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: 14px 18px;
-  align-items: center;
-  justify-content: space-between;
+  display: contents;
+}
+
+.curatorial-bar .toolbar-cluster {
+  order: 2;
+  margin-left: auto;
+}
+
+.curatorial-bar .category-tabs {
+  order: 3;
+  flex: 1 0 100%;
 }
 
 .filters-toggle {
@@ -784,8 +823,7 @@ html[data-theme="night"] .view-btn.is-active {
   border-color: #f4f7f8;
 }
 
-.category-tab.is-active em,
-.chip-toggle.is-on { color: inherit; }
+.category-tab.is-active em { color: inherit; }
 
 .chip-toggle,
 .view-btn {
@@ -811,7 +849,7 @@ html[data-theme="night"] .view-btn.is-active {
 
 .search-wrap {
   position: relative;
-  width: min(100%, 260px);
+  width: min(100%, 320px);
 }
 
 .search-icon {
@@ -909,7 +947,6 @@ html[data-theme="night"] .view-btn.is-active {
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
-  cursor: pointer;
   transition: transform var(--ease), box-shadow var(--ease);
   text-align: left;
   position: relative;
@@ -918,6 +955,34 @@ html[data-theme="night"] .view-btn.is-active {
 .exhibit-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lift);
+}
+
+.exhibit-card:has(.card-open-btn:focus-visible),
+.tl-card:has(.card-open-btn:focus-visible) {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 3px;
+}
+
+.card-open-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-open-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.card-open-btn:focus-visible {
+  outline: none;
 }
 
 .exhibit-card.is-fresh {
@@ -942,6 +1007,25 @@ html[data-theme="night"] .view-btn.is-active {
 .exhibit-card[data-category="出行"] .card-stage { background: #e5eef4; }
 .exhibit-card[data-category="运动"] .card-stage { background: #e7f0e8; }
 
+html[data-theme="night"] .card-stage,
+html[data-theme="night"] .tl-thumb,
+html[data-theme="night"] .specimen-preview,
+html[data-theme="night"] .review-visual,
+html[data-theme="night"] .detail-art-frame {
+  background-image: radial-gradient(circle at 50% 45%, rgba(255, 252, 246, 0.22), rgba(16, 20, 27, 0.18) 80%);
+  box-shadow: inset 0 0 22px rgba(10, 14, 20, 0.2);
+}
+
+html[data-theme="night"] .exhibit-card[data-category="器物"] .card-stage { background-color: #c5cfd6; }
+html[data-theme="night"] .exhibit-card[data-category="数码"] .card-stage { background-color: #c1cfc9; }
+html[data-theme="night"] .exhibit-card[data-category="衣物"] .card-stage { background-color: #d3c5c8; }
+html[data-theme="night"] .exhibit-card[data-category="纸墨"] .card-stage { background-color: #c5ced5; }
+html[data-theme="night"] .exhibit-card[data-category="纪念"] .card-stage { background-color: #c3cfc9; }
+html[data-theme="night"] .exhibit-card[data-category="厨具"] .card-stage { background-color: #c6cfd2; }
+html[data-theme="night"] .exhibit-card[data-category="玩具"] .card-stage { background-color: #d2c4cb; }
+html[data-theme="night"] .exhibit-card[data-category="出行"] .card-stage { background-color: #c2ced7; }
+html[data-theme="night"] .exhibit-card[data-category="运动"] .card-stage { background-color: #c4d0c5; }
+
 .card-stage svg { width: 78%; height: 78%; transition: transform 480ms var(--ease); }
 .card-stage img {
   width: 100%;
@@ -956,6 +1040,7 @@ html[data-theme="night"] .view-btn.is-active {
   position: absolute;
   top: 10px;
   right: 10px;
+  z-index: 2;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -965,6 +1050,11 @@ html[data-theme="night"] .view-btn.is-active {
   display: grid;
   place-items: center;
   cursor: pointer;
+}
+
+html[data-theme="night"] .card-fav {
+  background: rgba(20, 27, 36, 0.82);
+  color: #cbd7de;
 }
 
 .card-fav.is-on { color: var(--cinnabar); }
@@ -984,6 +1074,7 @@ html[data-theme="night"] .view-btn.is-active {
   position: absolute;
   left: 10px;
   bottom: 10px;
+  z-index: 2;
   background: rgba(247, 249, 250, 0.94);
   color: var(--cinnabar);
   border-radius: 999px;
@@ -1329,21 +1420,21 @@ html[data-theme="night"] .media-switch-btn.is-active {
 .illus-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .illus-filter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
   border-radius: 999px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   cursor: pointer;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 0.73rem;
+  letter-spacing: 0.02em;
 }
 
 .illus-filter-btn em {
@@ -1460,6 +1551,13 @@ html[data-theme="night"] .media-switch-btn.is-active {
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+}
+
+.form-row-3 {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px 18px;
 }
 
@@ -1718,6 +1816,15 @@ html[data-theme="night"] .media-switch-btn.is-active {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
+}
+
+.archive-actions .btn-ghost {
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+
+.archive-actions .btn-ghost:hover {
+  border-color: var(--line-strong);
 }
 
 .archive-fine { margin: 0; }
@@ -1989,6 +2096,20 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
   border-top: 1px solid var(--line);
 }
 
+.detail-actions .btn {
+  padding: 9px 14px;
+  font-size: 0.86rem;
+}
+
+.detail-actions .btn-ghost {
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+
+.detail-actions .btn-ghost:hover {
+  border-color: var(--line-strong);
+}
+
 .detail-fav-on {
   color: var(--cinnabar);
   border-color: var(--cinnabar);
@@ -2036,6 +2157,10 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
   padding: 18px;
   display: grid;
   place-items: center;
+}
+
+html[data-theme="night"] .ticket-canvas-stage {
+  background: #232c38;
 }
 
 .ticket-canvas-stage canvas {
@@ -2227,6 +2352,7 @@ html[data-theme="night"] .toast {
   .stat-item:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .exhibit-grid { grid-template-columns: 1fr; }
   .form-grid,
+  .form-row-3,
   .destination-grid { grid-template-columns: 1fr; }
   .illus-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .illustration-picker { max-height: 300px; }
@@ -2236,17 +2362,27 @@ html[data-theme="night"] .toast {
   .footer-en { text-align: left; }
   .hero-title { letter-spacing: 0.02em; }
   .delete-confirm-group { margin-left: 0; }
+  .back-top { width: 40px; height: 40px; right: 14px; bottom: 14px; }
   .filters-toggle { display: inline-flex; flex: 0 0 auto; }
   .curatorial-primary {
     flex: 1 1 100%;
     flex-wrap: nowrap;
   }
-  .curatorial-primary .search-wrap { flex: 1 1 auto; min-width: 0; }
-  .curatorial-bar:not(.is-filters-open) .curatorial-extras { display: none; }
+  .curatorial-primary .search-wrap { flex: 1 1 auto; min-width: 0; width: auto; }
   .curatorial-extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 14px;
     flex-basis: 100%;
+    order: 2;
     padding-top: 2px;
   }
+  .curatorial-bar .toolbar-cluster,
+  .curatorial-bar .category-tabs {
+    order: initial;
+    margin-left: 0;
+  }
+  .curatorial-bar:not(.is-filters-open) .curatorial-extras { display: none; }
   .curatorial-extras .toolbar-cluster,
   .curatorial-extras .category-tabs {
     width: 100%;
@@ -2519,9 +2655,17 @@ button.brand-mark {
   .nav-tab {
     flex: 1 0 auto;
     justify-content: center;
-    padding: 8px 10px;
+    min-height: 36px;
+    padding: 7px 10px;
     font-size: 0.78rem;
+    line-height: 1.2;
     white-space: nowrap;
+  }
+  .nav-badge {
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 5px;
+    font-size: 0.68rem;
   }
   .open-pill { display: none; }
 }

@@ -416,7 +416,8 @@ export async function drawTicket(canvas, exhibit) {
     ctx.stroke();
 
     // Structured stub metadata rows
-    const stubNameLines = wrapTextLines(ctx, exhibit.name, stubInnerW - 72, 1);
+    ctx.font = '500 15px "Noto Serif SC", serif';
+    const stubNameLines = wrapTextLines(ctx, exhibit.name, stubInnerW - 56, 1);
     const metaRows = [
       ['品名', stubNameLines[0] || exhibit.name],
       ['分类', exhibit.category],

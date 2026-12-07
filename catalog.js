@@ -165,11 +165,11 @@
         <path d="M62 42 L58 50" stroke="#5E7380" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.6"/>
         <path d="M178 36 L174 45" stroke="#5E7380" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.6"/>
         <path d="M192 60 L189 67" stroke="#5E7380" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
-        <path d="M52 104 C56 62, 86 42, 120 42 C154 42, 184 62, 188 104 C177 96, 165 96, 154 104 C143 96, 131 96, 120 104 C109 96, 97 96, 86 104 C75 96, 63 96, 52 104 Z" fill="#F7F9F9" stroke="#1C1B18" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M52 104 C56 62, 86 42, 120 42 C154 42, 184 62, 188 104 C177 96, 165 96, 154 104 C143 96, 131 96, 120 104 C109 96, 97 96, 86 104 C75 96, 63 96, 52 104 Z" fill="#CFDCE6" stroke="#1C1B18" stroke-width="1.5" stroke-linejoin="round"/>
         <path d="M120 42 C102 52, 90 74, 86 104" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.55"/>
         <path d="M120 42 C138 52, 150 74, 154 104" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.55"/>
         <path d="M120 42 L120 104" stroke="#1C1B18" stroke-width="1" stroke-opacity="0.55"/>
-        <path d="M120 42 C132 50, 146 68, 154 104 C165 96, 177 96, 188 104 C184 62, 154 42, 120 42 Z" fill="#E3EAED" fill-opacity="0.72"/>
+        <path d="M120 42 C132 50, 146 68, 154 104 C165 96, 177 96, 188 104 C184 62, 154 42, 120 42 Z" fill="#5E7380" fill-opacity="0.34"/>
         <line x1="120" y1="33" x2="120" y2="42" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/>
         <line x1="120" y1="104" x2="120" y2="148" stroke="#1C1B18" stroke-width="1.6"/>
         <path d="M120 148 L120 156 C120 164, 108 164, 108 156 L108 151" stroke="#5E7380" stroke-width="2.2" stroke-linecap="round"/>

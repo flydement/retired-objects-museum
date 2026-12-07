@@ -27,12 +27,8 @@ function gridCard(item, maxYears) {
   const width = Math.max(8, Math.round((Math.max(serviceYears(item), 0.4) / maxYears) * 100));
   const card = document.createElement('article');
   card.className = 'exhibit-card';
-  card.tabIndex = 0;
-  card.dataset.openExhibit = item.id;
   card.id = `exhibit-card-${item.id}`;
   card.dataset.category = item.category;
-  card.setAttribute('role', 'button');
-  card.setAttribute('aria-label', `查看展签：${item.name}（${item.catalogNo}）`);
   card.innerHTML = `
     <div class="card-stage">
       ${visualMarkup(item)}
@@ -41,7 +37,7 @@ function gridCard(item, maxYears) {
     </div>
     <div class="card-body">
       <div class="card-kicker"><span>${escapeHtml(item.catalogNo)}</span><span>${escapeHtml(item.category)}</span></div>
-      <h3 class="card-title">${escapeHtml(item.name)}</h3>
+      <h3 class="card-title"><button type="button" class="card-open-btn" data-open-exhibit="${escapeHtml(item.id)}" aria-label="查看展签：${escapeHtml(item.name)}（${escapeHtml(item.catalogNo)}）">${escapeHtml(item.name)}</button></h3>
       <p class="card-eulogy">“${escapeHtml(item.eulogy)}”</p>
       <div class="card-meter">
         <span>${item.startYear}</span>
@@ -59,12 +55,12 @@ function timelineCard(item) {
   row.className = 'tl-item';
   row.innerHTML = `
     <div class="tl-marker" aria-hidden="true"></div>
-    <article class="tl-card" id="exhibit-card-${item.id}" tabindex="0" role="button" aria-label="查看展签：${escapeHtml(item.name)}（${escapeHtml(item.catalogNo)}）" data-open-exhibit="${escapeHtml(item.id)}">
+    <article class="tl-card" id="exhibit-card-${item.id}" data-category="${escapeHtml(item.category)}">
       <div class="tl-thumb">${visualMarkup(item)}</div>
       <div>
         <div class="tl-when">${item.startYear} — ${item.endYear} · ${escapeHtml(dur.yearsLabel)} · ${escapeHtml(item.destination)}</div>
         <div class="tl-kicker"><span>${escapeHtml(item.catalogNo)} · ${escapeHtml(item.category)}</span><span>❀ ${item.tributes}</span></div>
-        <h3>${escapeHtml(item.name)}</h3>
+        <h3><button type="button" class="card-open-btn" data-open-exhibit="${escapeHtml(item.id)}" aria-label="查看展签：${escapeHtml(item.name)}（${escapeHtml(item.catalogNo)}）">${escapeHtml(item.name)}</button></h3>
         <p>“${escapeHtml(item.eulogy)}”</p>
       </div>
       ${favoriteButton(item)}

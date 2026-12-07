@@ -100,7 +100,8 @@ function visibleItems() {
     start: (a, b) => a.startYear - b.startYear || a.endYear - b.endYear,
     name: (a, b) => a.name.localeCompare(b.name, 'zh')
   };
-  if (sorters[query.sort]) items = items.slice().sort(sorters[query.sort]);
+  const effectiveSort = query.view === 'timeline' && query.sort === 'display' ? 'end' : query.sort;
+  if (sorters[effectiveSort]) items = items.slice().sort(sorters[effectiveSort]);
   return items;
 }
 
@@ -234,10 +235,11 @@ export function revealFreshExhibit(id) {
     card.classList.add('is-fresh');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    const target = card.querySelector('.card-open-btn') || card;
     try {
-      card.focus({ preventScroll: true });
+      target.focus({ preventScroll: true });
     } catch (err) {
-      card.focus();
+      target.focus();
     }
   });
   window.setTimeout(() => {

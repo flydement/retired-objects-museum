@@ -141,7 +141,7 @@
             <div class="toolbar-cluster">
               <button type="button" class="chip-toggle" id="favorites-only-btn" aria-pressed="false">只看心头</button>
               <label class="sort-label"><span class="sr-only">排序</span>
-                <select id="gallery-sort" class="sort-select">
+                <select id="gallery-sort" class="sort-select" aria-label="排序方式">
                   <option value="display">陈列顺序</option>
                   <option value="years">服役最久</option>
                   <option value="tributes">致敬最多</option>
@@ -238,26 +238,28 @@
                   <label for="input-name" class="field-label"><span>物品名称<span class="field-required">*</span></span></label>
                   <input type="text" id="input-name" name="name" class="field-input" maxlength="32" placeholder="例如：陪我跑过三个冬天的旧耳机" required />
                 </div>
-                <div class="field">
-                  <label for="input-category" class="field-label"><span>馆藏分类<span class="field-required">*</span></span></label>
-                  <select id="input-category" name="category" class="field-select" required>
-                    <option value="器物">器物</option><option value="数码">数码</option><option value="衣物">衣物</option><option value="纸墨">纸墨</option><option value="纪念">纪念</option><option value="厨具">厨具</option><option value="玩具">玩具</option><option value="出行">出行</option><option value="运动">运动</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="input-start-year" class="field-label"><span>开始陪伴的年份<span class="field-required">*</span></span></label>
-                  <input type="number" id="input-start-year" name="startYear" class="field-input" inputmode="numeric" min="1950" max="2035" value="2020" required />
-                </div>
-                <div class="field">
-                  <label for="input-end-year" class="field-label"><span>正式退役的年份<span class="field-required">*</span></span></label>
-                  <input type="number" id="input-end-year" name="endYear" class="field-input" inputmode="numeric" min="1950" max="2035" value="2026" required />
+                <div class="form-row-3">
+                  <div class="field">
+                    <label for="input-category" class="field-label"><span>馆藏分类<span class="field-required">*</span></span></label>
+                    <select id="input-category" name="category" class="field-select" required>
+                      <option value="器物">器物</option><option value="数码">数码</option><option value="衣物">衣物</option><option value="纸墨">纸墨</option><option value="纪念">纪念</option><option value="厨具">厨具</option><option value="玩具">玩具</option><option value="出行">出行</option><option value="运动">运动</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="input-start-year" class="field-label"><span>开始陪伴的年份<span class="field-required">*</span></span></label>
+                    <input type="number" id="input-start-year" name="startYear" class="field-input" inputmode="numeric" min="1950" max="2035" value="2020" required />
+                  </div>
+                  <div class="field">
+                    <label for="input-end-year" class="field-label"><span>正式退役的年份<span class="field-required">*</span></span></label>
+                    <input type="number" id="input-end-year" name="endYear" class="field-input" inputmode="numeric" min="1950" max="2035" value="2026" required />
+                  </div>
                 </div>
                 <div class="duration-readout" id="duration-readout" aria-live="polite">
                   <span class="duration-readout-label">自动测算</span>
                   <span class="duration-readout-val" id="duration-readout-value">服役 6 年</span>
                 </div>
                 <div class="field field-full">
-                  <span class="field-label">告别去向<span class="field-required">*</span></span>
+                  <span class="field-label"><span>告别去向<span class="field-required">*</span></span></span>
                   <div class="destination-grid" id="destination-grid" role="radiogroup" aria-label="选择告别去向"></div>
                 </div>
                 <div class="field field-full">
