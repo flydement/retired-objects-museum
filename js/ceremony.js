@@ -152,6 +152,11 @@ function updateDuration() {
     dom.duration.classList.remove('is-warn');
     return;
   }
+  if (start < 1950 || start > 2035 || end < 1950 || end > 2035) {
+    dom.durationValue.textContent = '年份请落在 1950 到 2035 之间';
+    dom.duration.classList.add('is-warn');
+    return;
+  }
   if (end < start) {
     dom.durationValue.textContent = '退役年份不能早于开始陪伴的年份';
     dom.duration.classList.add('is-warn');
@@ -408,8 +413,11 @@ function validateStory() {
     return false;
   };
   if (!name) return fail(dom.name, '请先写下这件旧物的名字。');
-  if (!Number.isFinite(startYear) || !Number.isFinite(endYear) || startYear < 1950 || endYear > 2035) {
+  if (!Number.isFinite(startYear) || startYear < 1950 || startYear > 2035) {
     return fail(dom.startYear, '年份请落在 1950 到 2035 之间。');
+  }
+  if (!Number.isFinite(endYear) || endYear < 1950 || endYear > 2035) {
+    return fail(dom.endYear, '年份请落在 1950 到 2035 之间。');
   }
   if (endYear < startYear) return fail(dom.endYear, '退役年份不能早于开始陪伴的那一年。');
   if (!destination) return fail(null, '请选择它的告别去向。');
@@ -529,17 +537,17 @@ function openStamp(exhibit) {
   dom.stampName.textContent = exhibit.name;
   dom.stampMeta.textContent = `${exhibit.startYear} — ${exhibit.endYear} · 服役 ${dur.yearsLabel} · ${exhibit.destination}`;
   dom.stampExhibit.onclick = () => {
-    closeModal(dom.stampModal);
+    closeModal(dom.stampModal, { restoreFocus: false });
     hooks.onOpen(exhibit.id);
   };
   dom.stampTicket.onclick = () => {
-    closeModal(dom.stampModal);
+    closeModal(dom.stampModal, { restoreFocus: false });
     hooks.onOpen(exhibit.id, { ticket: true });
   };
   const galleryBtn = document.getElementById('stamp-view-gallery');
   if (galleryBtn) {
     galleryBtn.onclick = () => {
-      closeModal(dom.stampModal);
+      closeModal(dom.stampModal, { restoreFocus: false });
       if (hooks.onGallery) hooks.onGallery(exhibit.id);
     };
   }

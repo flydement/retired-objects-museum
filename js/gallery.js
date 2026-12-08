@@ -105,17 +105,30 @@ function visibleItems() {
   return items;
 }
 
+function findGalleryCard(id) {
+  const grid = document.getElementById('exhibit-grid');
+  if (!grid || !id) return null;
+  return grid.querySelector(`[data-exhibit-id="${CSS.escape(id)}"]`);
+}
+
+export function galleryVisibleIds() {
+  return visibleItems().map((item) => item.id);
+}
+
 function renderTabs() {
   const host = document.getElementById('category-tabs');
   host.innerHTML = '';
   Catalog.CATEGORIES.forEach((cat) => {
     const count = cat === '全部' ? state.exhibits.length : state.exhibits.filter((item) => item.category === cat).length;
     if (cat !== '全部' && count === 0 && query.cat !== cat) return;
+    const active = query.cat === cat;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'category-tab' + (query.cat === cat ? ' is-active' : '');
+    btn.className = 'category-tab' + (active ? ' is-active' : '');
+    btn.dataset.cat = cat;
     btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', query.cat === cat ? 'true' : 'false');
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    btn.tabIndex = active ? 0 : -1;
     btn.innerHTML = `<span>${escapeHtml(cat)}</span><em>${count}</em>`;
     btn.addEventListener('click', () => {
       query.cat = cat;
@@ -207,7 +220,7 @@ function render() {
   } else {
     fillExhibitList(grid, pageItems, query.view);
     if (freshId) {
-      const card = document.getElementById(`exhibit-card-${freshId}`);
+      const card = findGalleryCard(freshId);
       if (card) card.classList.add('is-fresh');
     }
   }
@@ -227,10 +240,10 @@ export function revealFreshExhibit(id) {
   const items = visibleItems();
   const index = items.findIndex((item) => item.id === id);
   if (index >= 0) query.page = Math.floor(index / PAGE_SIZE) + 1;
-  writeQuery(true);
+  writeQuery(false);
   render();
   requestAnimationFrame(() => {
-    const card = document.getElementById(`exhibit-card-${id}`);
+    const card = findGalleryCard(id);
     if (!card) return;
     card.classList.add('is-fresh');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -244,7 +257,7 @@ export function revealFreshExhibit(id) {
   });
   window.setTimeout(() => {
     if (freshId !== id) return;
-    const card = document.getElementById(`exhibit-card-${id}`);
+    const card = findGalleryCard(id);
     if (card) card.classList.remove('is-fresh');
     freshId = null;
   }, 5200);
@@ -277,85 +290,106 @@ export function mountGallery() {
   if (hashParts().view === 'gallery') applyGalleryHash();
   render();
 
-const filtersToggle = document.getElementById('gallery-filters-toggle');
-if (filtersToggle) {
-  filtersToggle.addEventListener('click', () => {
-    filtersOpen = !filtersOpen;
-    syncFiltersToggle();
+  const filtersToggle = document.getElementById('gallery-filters-toggle');
+  if (filtersToggle) {
+    filtersToggle.addEventListener('click', () => {
+      filtersOpen = !filtersOpen;
+      syncFiltersToggle();
+    });
+  }
+
+  document.getElementById('category-tabs').addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = [...document.querySelectorAll('#category-tabs .category-tab')];
+    const index = tabs.indexOf(document.activeElement);
+    if (index < 0 || !tabs.length) return;
+    event.preventDefault();
+    let next = index;
+    if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+    if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = tabs.length - 1;
+    const nextCat = tabs[next].dataset.cat;
+    if (!nextCat) return;
+    query.cat = nextCat;
+    query.page = 1;
+    writeQuery(true);
+    render();
+    const target = document.querySelector(`#category-tabs .category-tab[data-cat="${CSS.escape(nextCat)}"]`);
+    if (target) target.focus();
   });
-}
 
-document.getElementById('gallery-search-input').addEventListener('input', (event) => {
-  query.q = event.target.value;
-  query.page = 1;
-  writeQuery(false);
-  render();
-});
-document.getElementById('gallery-search-clear').addEventListener('click', () => {
-  query.q = '';
-  query.page = 1;
-  writeQuery(false);
-  render();
-  document.getElementById('gallery-search-input').focus();
-});
-document.getElementById('gallery-sort').addEventListener('change', (event) => {
-  query.sort = SORT_KEYS.includes(event.target.value) ? event.target.value : 'display';
-  query.page = 1;
-  state.sortKey = query.sort;
-  savePrefs();
-  writeQuery(true);
-  render();
-});
-document.getElementById('view-grid-btn').addEventListener('click', () => setView('grid'));
-document.getElementById('view-timeline-btn').addEventListener('click', () => setView('timeline'));
-document.getElementById('favorites-only-btn').addEventListener('click', () => {
-  query.fav = !query.fav;
-  query.page = 1;
-  writeQuery(true);
-  render();
-});
-document.getElementById('btn-clear-filters').addEventListener('click', () => {
-  query.cat = '全部';
-  query.q = '';
-  query.fav = false;
-  query.page = 1;
-  writeQuery(true);
-  render();
-});
+  document.getElementById('gallery-search-input').addEventListener('input', (event) => {
+    query.q = event.target.value;
+    query.page = 1;
+    writeQuery(false);
+    render();
+  });
+  document.getElementById('gallery-search-clear').addEventListener('click', () => {
+    query.q = '';
+    query.page = 1;
+    writeQuery(false);
+    render();
+    document.getElementById('gallery-search-input').focus();
+  });
+  document.getElementById('gallery-sort').addEventListener('change', (event) => {
+    query.sort = SORT_KEYS.includes(event.target.value) ? event.target.value : 'display';
+    query.page = 1;
+    state.sortKey = query.sort;
+    savePrefs();
+    writeQuery(true);
+    render();
+  });
+  document.getElementById('view-grid-btn').addEventListener('click', () => setView('grid'));
+  document.getElementById('view-timeline-btn').addEventListener('click', () => setView('timeline'));
+  document.getElementById('favorites-only-btn').addEventListener('click', () => {
+    query.fav = !query.fav;
+    query.page = 1;
+    writeQuery(true);
+    render();
+  });
+  document.getElementById('btn-clear-filters').addEventListener('click', () => {
+    query.cat = '全部';
+    query.q = '';
+    query.fav = false;
+    query.page = 1;
+    writeQuery(true);
+    render();
+  });
 
-function setView(view) {
-  query.view = view;
-  state.viewMode = view;
-  savePrefs();
-  writeQuery(true);
-  render();
-}
+  function setView(view) {
+    query.view = view;
+    state.viewMode = view;
+    savePrefs();
+    writeQuery(true);
+    render();
+  }
 
-bindFavoriteClicks(document.getElementById('exhibit-grid'), (id) => {
-  if (!findExhibit(id)) return;
-  toggleFavorite(id);
-  render();
-});
+  bindFavoriteClicks(document.getElementById('exhibit-grid'), (id) => {
+    if (!findExhibit(id)) return;
+    toggleFavorite(id);
+    render();
+  });
 
-document.getElementById('gallery-pager').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-page]');
-  if (!button) return;
-  query.page = Number(button.dataset.page);
-  writeQuery(true);
-  render();
-  const heading = document.getElementById('gallery-heading');
-  if (!heading) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-});
+  document.getElementById('gallery-pager').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-page]');
+    if (!button) return;
+    query.page = Number(button.dataset.page);
+    writeQuery(true);
+    render();
+    const heading = document.getElementById('gallery-heading');
+    if (!heading) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
 
-document.getElementById('exhibit-grid').addEventListener('click', (event) => {
-  if (!event.target.closest('.js-reset-filters')) return;
-  query.cat = '全部';
-  query.q = '';
-  query.fav = false;
-  query.page = 1;
-  writeQuery(true);
-  render();
-});
+  document.getElementById('exhibit-grid').addEventListener('click', (event) => {
+    if (!event.target.closest('.js-reset-filters')) return;
+    query.cat = '全部';
+    query.q = '';
+    query.fav = false;
+    query.page = 1;
+    writeQuery(true);
+    render();
+  });
 }

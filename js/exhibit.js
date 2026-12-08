@@ -5,12 +5,47 @@ import { drawTicket, saveTicketPng } from './ticket.js';
 import { showToast } from './toast.js';
 
 let currentId = null;
+let browseList = [];
 let hooks = { onEdit() {}, onChanged() {}, onDeleted() {} };
+
+function syncDetailNav() {
+  const nav = document.getElementById('detail-nav');
+  if (!nav) return;
+  const list = browseList.filter((id) => Boolean(findExhibit(id)));
+  const index = list.indexOf(currentId);
+  if (list.length <= 1 || index < 0) {
+    nav.hidden = true;
+    return;
+  }
+  nav.hidden = false;
+  document.getElementById('detail-nav-pos').textContent = `${index + 1} / ${list.length}`;
+  const prevBtn = document.getElementById('detail-prev-btn');
+  const nextBtn = document.getElementById('detail-next-btn');
+  const prevItem = findExhibit(list[(index - 1 + list.length) % list.length]);
+  const nextItem = findExhibit(list[(index + 1) % list.length]);
+  prevBtn.setAttribute('aria-label', prevItem ? `上一件：${prevItem.name}` : '上一件');
+  nextBtn.setAttribute('aria-label', nextItem ? `下一件：${nextItem.name}` : '下一件');
+}
+
+function stepExhibit(delta) {
+  const list = browseList.filter((id) => Boolean(findExhibit(id)));
+  const index = list.indexOf(currentId);
+  if (list.length <= 1 || index < 0) return;
+  const nextId = list[(index + delta + list.length) % list.length];
+  const exhibit = findExhibit(nextId);
+  if (!exhibit) return;
+  currentId = exhibit.id;
+  renderSheet(exhibit);
+  const dialog = document.querySelector('#detail-modal .modal-dialog');
+  if (dialog) dialog.scrollTop = 0;
+}
 
 function renderSheet(exhibit) {
   const dur = Catalog.computeServiceDuration(exhibit.startYear, exhibit.endYear);
   const dest = Catalog.DESTINATIONS.find((item) => item.value === exhibit.destination);
-  document.getElementById('detail-art-frame').innerHTML = `${visualMarkup(exhibit)}<span class="detail-seal-inline">已温柔退役</span>`;
+  const artFrame = document.getElementById('detail-art-frame');
+  artFrame.dataset.category = exhibit.category;
+  artFrame.innerHTML = `${visualMarkup(exhibit)}<span class="detail-seal-inline">已温柔退役</span>`;
   document.getElementById('detail-catalog-no').textContent = exhibit.catalogNo;
   document.getElementById('detail-header-no').textContent = exhibit.catalogNo;
   document.getElementById('detail-category').textContent = exhibit.category;
@@ -32,6 +67,7 @@ function renderSheet(exhibit) {
   document.getElementById('detail-delete-confirm-btn').hidden = true;
   document.getElementById('detail-delete-cancel-btn').hidden = true;
   syncFav(isFavorite(exhibit.id));
+  syncDetailNav();
 }
 
 function syncFav(on) {
@@ -54,6 +90,9 @@ export function openExhibit(id, options = {}) {
     return;
   }
   currentId = exhibit.id;
+  browseList = Array.isArray(options.list) && options.list.includes(exhibit.id)
+    ? options.list.slice()
+    : state.exhibits.map((item) => item.id);
   renderSheet(exhibit);
   openModal(document.getElementById('detail-modal'));
   if (options.ticket) openTicket(exhibit);
@@ -65,6 +104,20 @@ export function mountExhibit(nextHooks) {
   const ticketModal = document.getElementById('ticket-modal');
   bindModalDismiss(detailModal);
   bindModalDismiss(ticketModal);
+
+  document.getElementById('detail-prev-btn').addEventListener('click', () => stepExhibit(-1));
+  document.getElementById('detail-next-btn').addEventListener('click', () => stepExhibit(1));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const openModals = [...document.querySelectorAll('.modal-backdrop.is-open')];
+    if (!openModals.length || openModals[openModals.length - 1] !== detailModal) return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    event.preventDefault();
+    stepExhibit(event.key === 'ArrowRight' ? 1 : -1);
+  });
 
   document.getElementById('detail-tribute-btn').addEventListener('click', () => {
     const current = findExhibit(currentId);
@@ -139,7 +192,7 @@ export function mountExhibit(nextHooks) {
 
   document.getElementById('detail-edit-btn').addEventListener('click', () => {
     const id = currentId;
-    closeModal(detailModal);
+    closeModal(detailModal, { restoreFocus: false });
     hooks.onEdit(id);
   });
 
@@ -164,7 +217,7 @@ export function mountExhibit(nextHooks) {
       state.favorites = state.favorites.filter((id) => id !== current.id);
     });
     if (!saved) return;
-    closeModal(detailModal);
+    closeModal(detailModal, { restoreFocus: false });
     showToast(`已将 ${current.catalogNo}「${current.name}」移出馆藏。`);
     hooks.onDeleted();
   });

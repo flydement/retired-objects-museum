@@ -1,6 +1,6 @@
 import { refreshArchive, mountArchive } from './archive.js';
 import { mountCeremony, refreshCeremony, startEdit } from './ceremony.js';
-import { applyGalleryHash, galleryHash, mountGallery, refreshGallery, revealFreshExhibit } from './gallery.js';
+import { applyGalleryHash, galleryHash, galleryVisibleIds, mountGallery, refreshGallery, revealFreshExhibit } from './gallery.js';
 import { refreshHall, mountHall } from './home.js';
 import { mountExhibit, openExhibit } from './exhibit.js';
 import { closeModal } from './modal.js';
@@ -45,7 +45,7 @@ function scrollTop() {
 }
 
 function closeOpenModals() {
-  [...document.querySelectorAll('.modal-backdrop.is-open')].reverse().forEach((modal) => closeModal(modal));
+  [...document.querySelectorAll('.modal-backdrop.is-open')].reverse().forEach((modal) => closeModal(modal, { restoreFocus: false }));
 }
 
 function announceView(view) {
@@ -177,12 +177,17 @@ document.getElementById('site-nav').addEventListener('keydown', (event) => {
 
 document.getElementById('brand-home').addEventListener('click', () => switchView('hall', 'push'));
 
+function openFromElement(opener) {
+  const fromGallery = Boolean(opener.closest('#exhibit-grid'));
+  showExhibit(opener.dataset.openExhibit, fromGallery ? { list: galleryVisibleIds() } : {});
+}
+
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
   const opener = event.target.closest('[data-open-exhibit]');
   if (!opener || event.target.closest('[data-fav]')) return;
   event.preventDefault();
-  showExhibit(opener.dataset.openExhibit);
+  openFromElement(opener);
 });
 
 document.addEventListener('keydown', (event) => {
@@ -191,7 +196,7 @@ document.addEventListener('keydown', (event) => {
   if (!opener || event.target !== opener) return;
   if (event.key !== 'Enter' && event.key !== ' ') return;
   event.preventDefault();
-  showExhibit(opener.dataset.openExhibit);
+  openFromElement(opener);
 });
 
 window.addEventListener('popstate', syncFromHistory);

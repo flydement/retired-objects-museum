@@ -48,10 +48,23 @@ function renderInsights() {
   spot.innerHTML = `服役最久的是「<button type="button" class="text-btn" data-open-exhibit="${escapeHtml(best.id)}">${escapeHtml(best.name)}</button>」，从 ${best.startYear} 年到 ${best.endYear} 年，${escapeHtml(dur.daysLabel)}。`;
 }
 
+function estimateStorageLabel() {
+  try {
+    const raw = localStorage.getItem('retired_objects_museum_v1') || '';
+    const bytes = new Blob([raw]).size;
+    if (!bytes) return '';
+    if (bytes >= 1024 * 1024) return `本机存档约 ${(bytes / (1024 * 1024)).toFixed(2)} MB。`;
+    return `本机存档约 ${Math.max(1, Math.round(bytes / 1024))} KB。`;
+  } catch (err) {
+    return '';
+  }
+}
+
 function renderSummary() {
   const customCount = state.exhibits.filter((item) => !item.isBuiltIn).length;
+  const storageNote = estimateStorageLabel();
   document.getElementById('archive-summary-text').textContent =
-    `馆内现有 ${state.exhibits.length} 件旧物，其中 ${customCount} 件是你亲手登记的。累计 ${totalServiceYears()} 年服役，${totalTributes()} 次致敬，${state.favorites.length} 件放在心头。备份和恢复都在这一页完成。`;
+    `馆内现有 ${state.exhibits.length} 件旧物，其中 ${customCount} 件是你亲手登记的。累计 ${totalServiceYears()} 年服役，${totalTributes()} 次致敬，${state.favorites.length} 件放在心头。${storageNote}备份和恢复都在这一页完成。`;
 }
 
 function exportJson() {
@@ -187,14 +200,14 @@ export function refreshArchive() {
 export function mountArchive(nextHooks = {}) {
   hooks = nextHooks;
   refreshArchive();
-document.getElementById('btn-export-json').addEventListener('click', exportJson);
-document.getElementById('btn-import-json').addEventListener('click', () => {
-  if (!armImport()) return;
-  document.getElementById('import-json-input').click();
-});
-document.getElementById('import-json-input').addEventListener('change', (event) => {
-  const file = event.target.files && event.target.files[0];
-  if (file) importFile(file);
-});
-document.getElementById('btn-reset-archive').addEventListener('click', onReset);
+  document.getElementById('btn-export-json').addEventListener('click', exportJson);
+  document.getElementById('btn-import-json').addEventListener('click', () => {
+    if (!armImport()) return;
+    document.getElementById('import-json-input').click();
+  });
+  document.getElementById('import-json-input').addEventListener('change', (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (file) importFile(file);
+  });
+  document.getElementById('btn-reset-archive').addEventListener('click', onReset);
 }

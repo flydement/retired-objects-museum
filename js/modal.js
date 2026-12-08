@@ -38,7 +38,8 @@ document.addEventListener('keydown', trapTab);
 
 export function openModal(modalEl) {
   if (!modalEl) return;
-  focusStack.push(document.activeElement);
+  if (modalEl.classList.contains('is-open')) return;
+  focusStack.push({ modal: modalEl, opener: document.activeElement });
   modalEl.hidden = false;
   void modalEl.offsetWidth;
   modalEl.classList.add('is-open');
@@ -48,10 +49,12 @@ export function openModal(modalEl) {
   if (closeBtn) closeBtn.focus();
 }
 
-export function closeModal(modalEl) {
-  if (!modalEl) return;
-  const wasTop = modalEl === topModal();
-  const restore = wasTop ? focusStack.pop() : null;
+export function closeModal(modalEl, options = {}) {
+  if (!modalEl || !modalEl.classList.contains('is-open')) return;
+  const shouldRestore = options.restoreFocus !== false;
+  const idx = focusStack.findIndex((entry) => entry.modal === modalEl);
+  const entry = idx >= 0 ? focusStack.splice(idx, 1)[0] : null;
+  const restore = shouldRestore && entry ? entry.opener : null;
   modalEl.classList.remove('is-open');
   setTimeout(() => {
     if (!modalEl.classList.contains('is-open')) modalEl.hidden = true;
@@ -59,10 +62,19 @@ export function closeModal(modalEl) {
     if (!still) {
       document.body.style.overflow = '';
       lockBackground(false);
-      if (restore && typeof restore.focus === 'function' && document.contains(restore)) restore.focus();
+      if (restore && typeof restore.focus === 'function' && document.contains(restore)) {
+        restore.focus();
+      }
       return;
     }
-    if (restore && still.contains(restore)) restore.focus();
+    if (shouldRestore) {
+      if (restore && still.contains(restore) && typeof restore.focus === 'function') {
+        restore.focus();
+      } else {
+        const fallback = still.querySelector('.modal-close');
+        if (fallback) fallback.focus();
+      }
+    }
   }, 240);
 }
 

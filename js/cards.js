@@ -27,7 +27,7 @@ function gridCard(item, maxYears) {
   const width = Math.max(8, Math.round((Math.max(serviceYears(item), 0.4) / maxYears) * 100));
   const card = document.createElement('article');
   card.className = 'exhibit-card';
-  card.id = `exhibit-card-${item.id}`;
+  card.dataset.exhibitId = item.id;
   card.dataset.category = item.category;
   card.innerHTML = `
     <div class="card-stage">
@@ -55,7 +55,7 @@ function timelineCard(item) {
   row.className = 'tl-item';
   row.innerHTML = `
     <div class="tl-marker" aria-hidden="true"></div>
-    <article class="tl-card" id="exhibit-card-${item.id}" data-category="${escapeHtml(item.category)}">
+    <article class="tl-card" data-exhibit-id="${escapeHtml(item.id)}" data-category="${escapeHtml(item.category)}">
       <div class="tl-thumb">${visualMarkup(item)}</div>
       <div>
         <div class="tl-when">${item.startYear} — ${item.endYear} · ${escapeHtml(dur.yearsLabel)} · ${escapeHtml(item.destination)}</div>
