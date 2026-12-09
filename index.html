@@ -34,6 +34,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -140,6 +142,11 @@
             <div class="category-tabs" id="category-tabs" role="tablist" aria-label="按分类筛选展品"></div>
             <div class="toolbar-cluster">
               <button type="button" class="chip-toggle" id="favorites-only-btn" aria-pressed="false">只看心头</button>
+              <label class="sort-label"><span class="sr-only">按告别去向筛选</span>
+                <select id="gallery-dest" class="sort-select" aria-label="按告别去向筛选">
+                  <option value="全部">全部去向</option>
+                </select>
+              </label>
               <label class="sort-label"><span class="sr-only">排序</span>
                 <select id="gallery-sort" class="sort-select" aria-label="排序方式">
                   <option value="display">陈列顺序</option>
@@ -309,8 +316,14 @@
           <article class="archive-card">
             <h2 class="archive-card-title">档案保管</h2>
             <p class="archive-summary-text" id="archive-summary-text">正在清点馆藏…</p>
+            <div class="storage-meter" id="storage-meter" hidden>
+              <div class="storage-meter-head"><span>本机存储占用</span><span id="storage-meter-label">0 KB / 5 MB</span></div>
+              <div class="bar-track"><div class="bar-fill storage-meter-fill" id="storage-meter-fill" style="width:0%"></div></div>
+            </div>
             <div class="archive-actions">
-              <button type="button" class="btn btn-outline" id="btn-export-json">导出馆藏备份</button>
+              <button type="button" class="btn btn-outline" id="btn-export-json">导出 JSON 备份</button>
+              <button type="button" class="btn btn-outline" id="btn-export-markdown">导出馆藏手账 (.md)</button>
+              <button type="button" class="btn btn-outline" id="btn-print-archive">打印馆藏清单</button>
               <button type="button" class="btn btn-outline" id="btn-import-json">从备份恢复</button>
               <input type="file" id="import-json-input" accept="application/json,.json" class="sr-only" />
               <button type="button" class="btn btn-ghost" id="btn-reset-archive">恢复开馆馆藏</button>
@@ -330,6 +343,7 @@
         <div>
           <p class="footer-motto">物尽其用，温柔道别</p>
           <p class="footer-visit" id="visit-note">欢迎走进这座馆。</p>
+          <p class="footer-keys">快捷键：<kbd>/</kbd> 搜索 · <kbd>←</kbd><kbd>→</kbd> 翻看展签 · <kbd>Esc</kbd> 关闭</p>
         </div>
         <p class="footer-en">Museum of Retired Objects<br />同一页里切换今日、策展厅、仪式与馆务</p>
       </div>
@@ -347,7 +361,7 @@
               <div class="detail-art-frame" id="detail-art-frame"></div>
               <div class="detail-plaque-meta">
                 <div class="detail-plaque-row"><span>馆藏编号</span><strong id="detail-catalog-no">—</strong></div>
-                <div class="detail-plaque-row"><span>告别去向</span><strong id="detail-destination">—</strong></div>
+                <div class="detail-plaque-row"><span>告别去向</span><button type="button" class="plaque-link-btn" id="detail-destination" title="去策展厅查看同去向旧物">—</button></div>
                 <p class="detail-dest-note" id="detail-dest-note"></p>
                 <div class="detail-plaque-row"><span>入馆日期</span><strong id="detail-retired-at">—</strong></div>
                 <div class="detail-plaque-row"><span>馆藏性质</span><strong id="detail-collection-type">—</strong></div>

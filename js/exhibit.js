@@ -7,7 +7,7 @@ import { showToast } from './toast.js';
 let currentId = null;
 let browseList = [];
 let ticketTheme = 'day';
-let hooks = { onEdit() {}, onChanged() {}, onDeleted() {}, onSelectCategory() {} };
+let hooks = { onEdit() {}, onChanged() {}, onDeleted() {}, onSelectCategory() {}, onSelectDestination() {} };
 
 function syncDetailNav() {
   const nav = document.getElementById('detail-nav');
@@ -52,7 +52,9 @@ function renderSheet(exhibit) {
   const catBtn = document.getElementById('detail-category');
   catBtn.textContent = exhibit.category;
   catBtn.setAttribute('aria-label', `查看「${exhibit.category}」分类馆藏`);
-  document.getElementById('detail-destination').textContent = exhibit.destination;
+  const destBtn = document.getElementById('detail-destination');
+  destBtn.textContent = exhibit.destination;
+  destBtn.setAttribute('aria-label', `查看「${exhibit.destination}」去向馆藏`);
   document.getElementById('detail-dest-note').textContent = dest ? dest.note : '';
   document.getElementById('detail-retired-at').textContent = exhibit.retiredAt;
   document.getElementById('detail-collection-type').textContent = exhibit.isBuiltIn ? '常设馆藏' : '个人入馆';
@@ -121,7 +123,7 @@ export function openExhibit(id, options = {}) {
 }
 
 export function mountExhibit(nextHooks) {
-  hooks = { onEdit() {}, onChanged() {}, onDeleted() {}, onSelectCategory() {}, ...nextHooks };
+  hooks = { onEdit() {}, onChanged() {}, onDeleted() {}, onSelectCategory() {}, onSelectDestination() {}, ...nextHooks };
   const detailModal = document.getElementById('detail-modal');
   const ticketModal = document.getElementById('ticket-modal');
   bindModalDismiss(detailModal);
@@ -135,6 +137,12 @@ export function mountExhibit(nextHooks) {
     if (!current) return;
     closeModal(detailModal, { restoreFocus: false });
     hooks.onSelectCategory(current.category);
+  });
+  document.getElementById('detail-destination').addEventListener('click', () => {
+    const current = findExhibit(currentId);
+    if (!current) return;
+    closeModal(detailModal, { restoreFocus: false });
+    hooks.onSelectDestination(current.destination);
   });
 
   const sheet = document.getElementById('detail-sheet');

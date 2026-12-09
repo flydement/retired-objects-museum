@@ -1,0 +1,19 @@
+{
+  "name": "旧物退役博物馆 · 温柔告别馆",
+  "short_name": "旧物退役馆",
+  "description": "替陪伴过你的旧物办一场安静的退役。物尽其用，温柔道别。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f6",
+  "theme_color": "#f2f5f6",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

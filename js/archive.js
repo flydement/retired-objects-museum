@@ -12,7 +12,8 @@ import {
 } from './store.js';
 import { showToast } from './toast.js';
 
-let hooks = { onMutated() {}, onSelectCategory() {} };
+const STORAGE_QUOTA_BYTES = 5 * 1024 * 1024;
+let hooks = { onMutated() {}, onSelectCategory() {}, onSelectDestination() {} };
 let resetArmed = false;
 let resetTimer = null;
 let importArmed = false;
@@ -37,13 +38,14 @@ function renderInsights() {
   if (destHost) {
     const destCounts = Catalog.DESTINATIONS
       .map((dest) => ({
+        value: dest.value,
         label: dest.label,
         count: state.exhibits.filter((item) => item.destination === dest.value).length
       }))
       .filter((entry) => entry.count > 0);
     destHost.hidden = !destCounts.length;
     destHost.innerHTML = destCounts.length
-      ? `<span class="dest-summary-label">告别去向</span>${destCounts.map((entry) => `<span class="dest-pill">${escapeHtml(entry.label)} <em>${entry.count}</em></span>`).join('')}`
+      ? `<span class="dest-summary-label">告别去向</span>${destCounts.map((entry) => `<button type="button" class="dest-pill dest-pill-btn" data-gallery-dest="${escapeHtml(entry.value)}" title="去策展厅查看「${escapeHtml(entry.label)}」">${escapeHtml(entry.label)} <em>${entry.count}</em></button>`).join('')}`
       : '';
   }
 
@@ -62,23 +64,53 @@ function renderInsights() {
   spot.innerHTML = `服役最久的是「<button type="button" class="text-btn" data-open-exhibit="${escapeHtml(best.id)}">${escapeHtml(best.name)}</button>」，从 ${best.startYear} 年到 ${best.endYear} 年，${escapeHtml(dur.daysLabel)}。`;
 }
 
-function estimateStorageLabel() {
+function measureStorageBytes() {
   try {
     const raw = localStorage.getItem('retired_objects_museum_v1') || '';
-    const bytes = new Blob([raw]).size;
-    if (!bytes) return '';
-    if (bytes >= 1024 * 1024) return `本机存档约 ${(bytes / (1024 * 1024)).toFixed(2)} MB。`;
-    return `本机存档约 ${Math.max(1, Math.round(bytes / 1024))} KB。`;
+    return new Blob([raw]).size;
   } catch (err) {
-    return '';
+    return 0;
   }
+}
+
+function formatBytes(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function renderStorageMeter(bytes) {
+  const host = document.getElementById('storage-meter');
+  const label = document.getElementById('storage-meter-label');
+  const fill = document.getElementById('storage-meter-fill');
+  if (!host || !label || !fill) return;
+  if (!bytes) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  const pct = Math.min(100, Math.max(2, Math.round((bytes / STORAGE_QUOTA_BYTES) * 100)));
+  label.textContent = `${formatBytes(bytes)} / 5 MB`;
+  fill.style.width = `${pct}%`;
+  host.classList.toggle('is-warn', pct >= 75);
 }
 
 function renderSummary() {
   const customCount = state.exhibits.filter((item) => !item.isBuiltIn).length;
-  const storageNote = estimateStorageLabel();
+  const bytes = measureStorageBytes();
+  renderStorageMeter(bytes);
   document.getElementById('archive-summary-text').textContent =
-    `馆内现有 ${state.exhibits.length} 件旧物，其中 ${customCount} 件是你亲手登记的。累计 ${totalServiceYears()} 年服役，${totalTributes()} 次致敬，${state.favorites.length} 件放在心头。${storageNote}备份和恢复都在这一页完成。`;
+    `馆内现有 ${state.exhibits.length} 件旧物，其中 ${customCount} 件是你亲手登记的。累计 ${totalServiceYears()} 年服役，${totalTributes()} 次致敬，${state.favorites.length} 件放在心头。备份、手账导出和恢复都在这一页完成。`;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function exportJson() {
@@ -99,15 +131,38 @@ function exportJson() {
     ],
     { type: 'application/json;charset=utf-8' }
   );
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `retired-objects-museum-backup-${todayIsoDate().replace(/-/g, '')}.json`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  showToast('馆藏备份已导出。');
+  downloadBlob(blob, `retired-objects-museum-backup-${todayIsoDate().replace(/-/g, '')}.json`);
+  showToast('馆藏 JSON 备份已导出。');
+}
+
+function exportMarkdown() {
+  const today = todayIsoDate();
+  const customCount = state.exhibits.filter((item) => !item.isBuiltIn).length;
+  const lines = [
+    '# 旧物退役博物馆 · 馆藏手账',
+    '',
+    `> 导出日期：${today} · 馆藏 ${state.exhibits.length} 件（个人入馆 ${customCount} 件） · 累计服役 ${totalServiceYears()} 年 · 致敬 ${totalTributes()} 次`,
+    ''
+  ];
+
+  state.exhibits.forEach((item) => {
+    const dur = Catalog.computeServiceDuration(item.startYear, item.endYear);
+    const fav = state.favorites.includes(item.id) ? ' · 心头藏品' : '';
+    const origin = item.isBuiltIn ? '常设馆藏' : '个人入馆';
+    lines.push(`## ${item.catalogNo} · ${item.name}`);
+    lines.push('');
+    lines.push(`- **分类与去向**：${item.category} · ${item.destination}（${origin}${fav}）`);
+    lines.push(`- **服役时长**：${item.startYear} — ${item.endYear}（${dur.yearsLabel}，${dur.daysLabel}）`);
+    lines.push(`- **入馆与致敬**：${item.retiredAt} · ❀ ${item.tributes}`);
+    lines.push(`- **高光瞬间**：${item.highlight}`);
+    lines.push('');
+    lines.push(`> ${item.eulogy}`);
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  downloadBlob(blob, `旧物退役馆藏手账-${today.replace(/-/g, '')}.md`);
+  showToast('馆藏手账（Markdown）已导出。');
 }
 
 function importFile(file) {
@@ -212,13 +267,24 @@ export function refreshArchive() {
 }
 
 export function mountArchive(nextHooks = {}) {
-  hooks = { onMutated() {}, onSelectCategory() {}, ...nextHooks };
+  hooks = { onMutated() {}, onSelectCategory() {}, onSelectDestination() {}, ...nextHooks };
   refreshArchive();
   document.getElementById('insight-bars').addEventListener('click', (event) => {
     const btn = event.target.closest('[data-gallery-cat]');
     if (btn && hooks.onSelectCategory) hooks.onSelectCategory(btn.dataset.galleryCat);
   });
+  const destHost = document.getElementById('insight-destinations');
+  if (destHost) {
+    destHost.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-gallery-dest]');
+      if (btn && hooks.onSelectDestination) hooks.onSelectDestination(btn.dataset.galleryDest);
+    });
+  }
   document.getElementById('btn-export-json').addEventListener('click', exportJson);
+  const mdBtn = document.getElementById('btn-export-markdown');
+  if (mdBtn) mdBtn.addEventListener('click', exportMarkdown);
+  const printBtn = document.getElementById('btn-print-archive');
+  if (printBtn) printBtn.addEventListener('click', () => window.print());
   document.getElementById('btn-import-json').addEventListener('click', () => {
     if (!armImport()) return;
     document.getElementById('import-json-input').click();

@@ -1,11 +1,20 @@
 import { refreshArchive, mountArchive } from './archive.js';
 import { mountCeremony, refreshCeremony, startEdit } from './ceremony.js';
-import { applyGalleryHash, galleryHash, galleryVisibleIds, mountGallery, openGalleryCategory, refreshGallery, revealFreshExhibit } from './gallery.js';
+import {
+  applyGalleryHash,
+  galleryHash,
+  galleryVisibleIds,
+  mountGallery,
+  openGalleryCategory,
+  openGalleryDestination,
+  refreshGallery,
+  revealFreshExhibit
+} from './gallery.js';
 import { refreshHall, mountHall } from './home.js';
 import { mountExhibit, openExhibit } from './exhibit.js';
 import { closeModal } from './modal.js';
-import { initShell } from './shell.js';
-import { loadArchive, renderCounts } from './store.js';
+import { applyTheme, initShell } from './shell.js';
+import { findExhibit, loadArchive, renderCounts, watchCrossTabSync } from './store.js';
 
 const VIEWS = ['hall', 'gallery', 'ceremony', 'archive'];
 const TITLES = {
@@ -14,6 +23,18 @@ const TITLES = {
   ceremony: '退役仪式',
   archive: '馆务'
 };
+
+function readExhibitDeepLink() {
+  const raw = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+  const path = raw.split('?')[0];
+  if (!path.startsWith('exhibit/')) return null;
+  const encoded = path.slice('exhibit/'.length);
+  try {
+    return decodeURIComponent(encoded);
+  } catch (err) {
+    return encoded;
+  }
+}
 
 function readView() {
   const raw = location.hash.startsWith('#') ? location.hash.slice(1) : '';
@@ -96,6 +117,12 @@ function syncFromHistory() {
   historySync = ticket;
   queueMicrotask(() => {
     if (ticket !== historySync) return;
+    const deepId = readExhibitDeepLink();
+    if (deepId && findExhibit(deepId)) {
+      applyView('gallery');
+      openExhibit(deepId);
+      return;
+    }
     closeOpenModals();
     if (readView() === 'gallery') applyGalleryHash();
     applyView(readView());
@@ -117,6 +144,7 @@ initShell({
 });
 mountHall(showExhibit);
 mountGallery();
+
 function refreshAllRooms() {
   refreshHall();
   refreshGallery();
@@ -124,9 +152,19 @@ function refreshAllRooms() {
   refreshCeremony();
 }
 
+watchCrossTabSync((prefsChanged) => {
+  if (prefsChanged) applyTheme();
+  refreshAllRooms();
+});
+
 function goToCategory(cat) {
   switchView('gallery', 'push');
   openGalleryCategory(cat);
+}
+
+function goToDestination(dest) {
+  switchView('gallery', 'push');
+  openGalleryDestination(dest);
 }
 
 mountArchive({
@@ -135,6 +173,9 @@ mountArchive({
   },
   onSelectCategory(cat) {
     goToCategory(cat);
+  },
+  onSelectDestination(dest) {
+    goToDestination(dest);
   }
 });
 mountExhibit({
@@ -151,6 +192,9 @@ mountExhibit({
   },
   onSelectCategory(cat) {
     goToCategory(cat);
+  },
+  onSelectDestination(dest) {
+    goToDestination(dest);
   }
 });
 mountCeremony({
@@ -225,5 +269,17 @@ if (skip) {
   });
 }
 
-if (readView() === 'gallery') applyGalleryHash();
-switchView(readView(), 'replace');
+const initialExhibitId = readExhibitDeepLink();
+if (initialExhibitId && findExhibit(initialExhibitId)) {
+  switchView('gallery', 'replace');
+  openExhibit(initialExhibitId);
+} else {
+  if (readView() === 'gallery') applyGalleryHash();
+  switchView(readView(), 'replace');
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}

@@ -120,8 +120,13 @@ export function commitArchive(mutator) {
 
 function loadPrefs() {
   try {
-    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-    state.theme = prefs.theme === 'night' ? 'night' : 'day';
+    const raw = localStorage.getItem(PREFS_KEY);
+    const prefs = raw ? JSON.parse(raw) : {};
+    if (prefs.theme === 'night' || prefs.theme === 'day') {
+      state.theme = prefs.theme;
+    } else {
+      state.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+    }
     state.sortKey = SORT_KEYS.includes(prefs.sortKey) ? prefs.sortKey : 'display';
     state.viewMode = prefs.viewMode === 'timeline' ? 'timeline' : 'grid';
     state.visits = Number(prefs.visits) || 0;
@@ -262,6 +267,14 @@ export function registerVisit() {
   const note = document.getElementById('visit-note');
   if (!note) return;
   note.textContent = state.visits <= 1 ? '欢迎第一次推开这座馆的门。' : `这是你第 ${state.visits} 次走进这座馆。`;
+}
+
+export function watchCrossTabSync(onSync) {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY && event.key !== PREFS_KEY) return;
+    loadArchive();
+    if (onSync) onSync(event.key === PREFS_KEY);
+  });
 }
 
 export { Catalog };
