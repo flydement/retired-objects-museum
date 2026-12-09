@@ -15,6 +15,7 @@ const query = {
 
 let freshId = null;
 let filtersOpen = false;
+let searchHashTimer = 0;
 
 function hashParts() {
   const raw = location.hash.startsWith('#') ? location.hash.slice(1) : '';
@@ -280,6 +281,16 @@ function syncControls() {
   favBtn.setAttribute('aria-pressed', query.fav ? 'true' : 'false');
 }
 
+export function openGalleryCategory(cat) {
+  window.clearTimeout(searchHashTimer);
+  query.cat = Catalog.CATEGORIES.includes(cat) ? cat : '全部';
+  query.q = '';
+  query.fav = false;
+  query.page = 1;
+  writeQuery(false);
+  render();
+}
+
 export function refreshGallery() {
   render();
 }
@@ -319,18 +330,34 @@ export function mountGallery() {
     if (target) target.focus();
   });
 
-  document.getElementById('gallery-search-input').addEventListener('input', (event) => {
+  const searchInput = document.getElementById('gallery-search-input');
+  searchInput.addEventListener('input', (event) => {
     query.q = event.target.value;
     query.page = 1;
-    writeQuery(false);
     render();
+    window.clearTimeout(searchHashTimer);
+    searchHashTimer = window.setTimeout(() => writeQuery(false), 220);
+  });
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (query.q) {
+      event.preventDefault();
+      window.clearTimeout(searchHashTimer);
+      query.q = '';
+      query.page = 1;
+      writeQuery(false);
+      render();
+    } else {
+      searchInput.blur();
+    }
   });
   document.getElementById('gallery-search-clear').addEventListener('click', () => {
+    window.clearTimeout(searchHashTimer);
     query.q = '';
     query.page = 1;
     writeQuery(false);
     render();
-    document.getElementById('gallery-search-input').focus();
+    searchInput.focus();
   });
   document.getElementById('gallery-sort').addEventListener('change', (event) => {
     query.sort = SORT_KEYS.includes(event.target.value) ? event.target.value : 'display';

@@ -5,6 +5,14 @@ import { showToast } from './toast.js';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const DRAFT_KEY = 'mro_ceremony_draft_v1';
+const EULOGY_PROMPTS = [
+  '谢谢你陪我走过那段安静的日子，',
+  '你已经把能做的都做完了，接下来好好休息吧。',
+  '以后不会再每天拿起你了，但我会记得',
+  '从第一次用你到现在，最难忘的是',
+  '虽然今天要和你道别，但你替我留住的那段时光不会走远。'
+];
+let promptIndex = -1;
 const desk = {
   mediaMode: 'illustration',
   selectedIllustrationId: Catalog.ILLUSTRATIONS[0].id,
@@ -48,8 +56,10 @@ const dom = {
   destinations: document.getElementById('destination-grid'),
   highlight: document.getElementById('input-highlight'),
   eulogy: document.getElementById('input-eulogy'),
+  countName: document.getElementById('count-name'),
   countHighlight: document.getElementById('count-highlight'),
   countEulogy: document.getElementById('count-eulogy'),
+  eulogyPrompt: document.getElementById('btn-eulogy-prompt'),
   error: document.getElementById('retire-form-error'),
   submit: document.getElementById('btn-submit-retire'),
   review: document.getElementById('review-sheet'),
@@ -168,6 +178,7 @@ function updateDuration() {
 }
 
 function updateCounts() {
+  if (dom.countName) dom.countName.textContent = `${dom.name.value.length}/32`;
   dom.countHighlight.textContent = `${dom.highlight.value.length}/240`;
   dom.countEulogy.textContent = `${dom.eulogy.value.length}/220`;
 }
@@ -599,46 +610,65 @@ function commitExhibit() {
   openStamp(created);
 }
 
+function drawCompressedImage(img) {
+  const maxDim = 960;
+  let { width, height } = img;
+  if (width > maxDim || height > maxDim) {
+    if (width >= height) {
+      height = Math.round((height * maxDim) / width);
+      width = maxDim;
+    } else {
+      width = Math.round((width * maxDim) / height);
+      height = maxDim;
+    }
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, width);
+  canvas.height = Math.max(1, height);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#EEF2F4';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+  return {
+    dataUrl,
+    width: canvas.width,
+    height: canvas.height,
+    approxKb: Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024))
+  };
+}
+
 function compressImageFile(file) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
       reject(new Error('请选择 JPG、PNG 或 WebP 图片。'));
       return;
     }
+    const loadFromSrc = (src, cleanup) => {
+      const img = new Image();
+      img.onerror = () => {
+        if (cleanup) cleanup();
+        reject(new Error('无法解析这张图片。'));
+      };
+      img.onload = () => {
+        try {
+          resolve(drawCompressedImage(img));
+        } catch (err) {
+          reject(new Error('图片处理失败，请重试。'));
+        } finally {
+          if (cleanup) cleanup();
+        }
+      };
+      img.src = src;
+    };
+    if (typeof URL !== 'undefined' && URL.createObjectURL) {
+      const objectUrl = URL.createObjectURL(file);
+      loadFromSrc(objectUrl, () => URL.revokeObjectURL(objectUrl));
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('读取图片失败，请重试。'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('无法解析这张图片。'));
-      img.onload = () => {
-        const maxDim = 960;
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          if (width >= height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, width);
-        canvas.height = Math.max(1, height);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#EEF2F4';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        resolve({
-          dataUrl,
-          width: canvas.width,
-          height: canvas.height,
-          approxKb: Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024))
-        });
-      };
-      img.src = reader.result;
-    };
+    reader.onload = () => loadFromSrc(reader.result);
     reader.readAsDataURL(file);
   });
 }
@@ -848,9 +878,27 @@ dom.clearPhoto.addEventListener('click', () => {
 });
 dom.name.addEventListener('input', () => {
   dom.name.classList.remove('is-invalid');
+  updateCounts();
   renderPreview();
   scheduleDraftSave();
 });
+if (dom.eulogyPrompt) {
+  dom.eulogyPrompt.addEventListener('click', () => {
+    const current = dom.eulogy.value.trim();
+    if (current && !EULOGY_PROMPTS.includes(current)) {
+      showToast('已写下自己的话，清空后可再换开头。');
+      dom.eulogy.focus();
+      return;
+    }
+    promptIndex = (promptIndex + 1) % EULOGY_PROMPTS.length;
+    dom.eulogy.value = EULOGY_PROMPTS[promptIndex];
+    dom.eulogy.classList.remove('is-invalid');
+    updateCounts();
+    scheduleDraftSave();
+    dom.eulogy.focus();
+    dom.eulogy.setSelectionRange(dom.eulogy.value.length, dom.eulogy.value.length);
+  });
+}
 dom.category.addEventListener('change', () => {
   desk.categoryTouched = true;
   scheduleDraftSave();

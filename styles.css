@@ -1535,10 +1535,27 @@ html[data-theme="night"] .media-switch-btn.is-active {
 .field-label {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
   font-size: 0.84rem;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
+}
+
+.field-label-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eulogy-prompt-btn {
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+}
+
+.eulogy-prompt-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .field-required { color: var(--cinnabar); margin-left: 2px; }
@@ -1712,6 +1729,23 @@ html[data-theme="night"] .media-switch-btn.is-active {
 
 .bar-row { margin-bottom: 12px; }
 
+.bar-row-btn {
+  display: block;
+  width: calc(100% + 16px);
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  margin: 0 -8px 6px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ease);
+}
+
+.bar-row-btn:hover {
+  background: var(--paper-2);
+}
+
 .bar-label {
   display: flex;
   justify-content: space-between;
@@ -1727,6 +1761,7 @@ html[data-theme="night"] .media-switch-btn.is-active {
 }
 
 .bar-track {
+  display: block;
   height: 8px;
   border-radius: 99px;
   background: var(--paper-2);
@@ -1734,10 +1769,47 @@ html[data-theme="night"] .media-switch-btn.is-active {
 }
 
 .bar-fill {
+  display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--brass);
   min-width: 0;
+}
+
+.insight-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.dest-summary-label {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.dest-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.dest-pill em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
 }
 
 .bar-fill[data-category="器物"] { background: #8aa0ae; }
@@ -1982,11 +2054,20 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
 
 .detail-cat-pill {
   border: 1px solid var(--line-strong);
+  background: transparent;
   border-radius: 999px;
   padding: 2px 10px;
   color: var(--brass);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color var(--ease), color var(--ease), background var(--ease);
+}
+
+.detail-cat-pill:hover {
+  border-color: var(--cinnabar);
+  color: var(--cinnabar);
+  background: var(--cinnabar-soft);
 }
 
 .detail-title {
@@ -2152,7 +2233,42 @@ html[data-theme="night"] .modal-backdrop { background: rgba(5, 7, 10, 0.72); }
   font-size: 1.45rem;
   font-weight: 600;
 }
-.ticket-modal-sub { margin: 0 0 16px; color: var(--muted); }
+.ticket-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.ticket-modal-sub { margin: 0; color: var(--muted); flex: 1 1 260px; }
+.ticket-theme-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.ticket-theme-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+.ticket-theme-btn.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+html[data-theme="night"] .ticket-theme-btn.is-active {
+  background: #f4f7f8;
+  color: #1c1915;
+}
 
 .ticket-canvas-stage {
   background: #e4eaed;

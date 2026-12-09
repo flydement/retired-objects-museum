@@ -6,7 +6,8 @@ import { showToast } from './toast.js';
 
 let currentId = null;
 let browseList = [];
-let hooks = { onEdit() {}, onChanged() {}, onDeleted() {} };
+let ticketTheme = 'day';
+let hooks = { onEdit() {}, onChanged() {}, onDeleted() {}, onSelectCategory() {} };
 
 function syncDetailNav() {
   const nav = document.getElementById('detail-nav');
@@ -48,7 +49,9 @@ function renderSheet(exhibit) {
   artFrame.innerHTML = `${visualMarkup(exhibit)}<span class="detail-seal-inline">已温柔退役</span>`;
   document.getElementById('detail-catalog-no').textContent = exhibit.catalogNo;
   document.getElementById('detail-header-no').textContent = exhibit.catalogNo;
-  document.getElementById('detail-category').textContent = exhibit.category;
+  const catBtn = document.getElementById('detail-category');
+  catBtn.textContent = exhibit.category;
+  catBtn.setAttribute('aria-label', `查看「${exhibit.category}」分类馆藏`);
   document.getElementById('detail-destination').textContent = exhibit.destination;
   document.getElementById('detail-dest-note').textContent = dest ? dest.note : '';
   document.getElementById('detail-retired-at').textContent = exhibit.retiredAt;
@@ -77,10 +80,29 @@ function syncFav(on) {
   button.textContent = on ? '已在心头' : '收入心头';
 }
 
+function syncTicketThemeButtons() {
+  const dayBtn = document.getElementById('ticket-theme-day');
+  const nightBtn = document.getElementById('ticket-theme-night');
+  if (!dayBtn || !nightBtn) return;
+  const isNight = ticketTheme === 'night';
+  dayBtn.classList.toggle('is-active', !isNight);
+  nightBtn.classList.toggle('is-active', isNight);
+  dayBtn.setAttribute('aria-pressed', isNight ? 'false' : 'true');
+  nightBtn.setAttribute('aria-pressed', isNight ? 'true' : 'false');
+}
+
+async function renderCurrentTicket() {
+  const current = findExhibit(currentId);
+  if (!current) return;
+  await drawTicket(document.getElementById('ticket-canvas'), current, { theme: ticketTheme });
+}
+
 async function openTicket(exhibit) {
+  ticketTheme = state.theme === 'night' ? 'night' : 'day';
+  syncTicketThemeButtons();
   document.getElementById('ticket-modal-title').textContent = `${exhibit.catalogNo} · ${exhibit.name}`;
   openModal(document.getElementById('ticket-modal'));
-  await drawTicket(document.getElementById('ticket-canvas'), exhibit);
+  await drawTicket(document.getElementById('ticket-canvas'), exhibit, { theme: ticketTheme });
 }
 
 export function openExhibit(id, options = {}) {
@@ -99,7 +121,7 @@ export function openExhibit(id, options = {}) {
 }
 
 export function mountExhibit(nextHooks) {
-  hooks = nextHooks;
+  hooks = { onEdit() {}, onChanged() {}, onDeleted() {}, onSelectCategory() {}, ...nextHooks };
   const detailModal = document.getElementById('detail-modal');
   const ticketModal = document.getElementById('ticket-modal');
   bindModalDismiss(detailModal);
@@ -107,6 +129,36 @@ export function mountExhibit(nextHooks) {
 
   document.getElementById('detail-prev-btn').addEventListener('click', () => stepExhibit(-1));
   document.getElementById('detail-next-btn').addEventListener('click', () => stepExhibit(1));
+
+  document.getElementById('detail-category').addEventListener('click', () => {
+    const current = findExhibit(currentId);
+    if (!current) return;
+    closeModal(detailModal, { restoreFocus: false });
+    hooks.onSelectCategory(current.category);
+  });
+
+  const sheet = document.getElementById('detail-sheet');
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let trackingSwipe = false;
+  sheet.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1) {
+      trackingSwipe = false;
+      return;
+    }
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    trackingSwipe = true;
+  }, { passive: true });
+  sheet.addEventListener('touchend', (event) => {
+    if (!trackingSwipe || event.changedTouches.length !== 1) return;
+    trackingSwipe = false;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      stepExhibit(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -174,6 +226,24 @@ export function mountExhibit(nextHooks) {
     const current = findExhibit(currentId);
     if (current) openTicket(current);
   });
+
+  const dayBtn = document.getElementById('ticket-theme-day');
+  const nightBtn = document.getElementById('ticket-theme-night');
+  if (dayBtn && nightBtn) {
+    dayBtn.addEventListener('click', () => {
+      if (ticketTheme === 'day') return;
+      ticketTheme = 'day';
+      syncTicketThemeButtons();
+      renderCurrentTicket();
+    });
+    nightBtn.addEventListener('click', () => {
+      if (ticketTheme === 'night') return;
+      ticketTheme = 'night';
+      syncTicketThemeButtons();
+      renderCurrentTicket();
+    });
+  }
+
   document.getElementById('btn-download-ticket').addEventListener('click', async () => {
     const current = findExhibit(currentId);
     if (!current) return;

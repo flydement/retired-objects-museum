@@ -12,7 +12,7 @@ import {
 } from './store.js';
 import { showToast } from './toast.js';
 
-let hooks = { onMutated() {} };
+let hooks = { onMutated() {}, onSelectCategory() {} };
 let resetArmed = false;
 let resetTimer = null;
 let importArmed = false;
@@ -26,12 +26,26 @@ function renderInsights() {
       const list = state.exhibits.filter((item) => item.category === cat);
       const years = list.reduce((sum, item) => sum + Catalog.computeServiceDuration(item.startYear, item.endYear).years, 0);
       const pct = state.exhibits.length ? Math.round((list.length / total) * 100) : 0;
-      return `<div class="bar-row">
-        <div class="bar-label"><span>${escapeHtml(cat)}</span><span>${list.length} 件 · ${years} 年</span></div>
-        <div class="bar-track"><div class="bar-fill" data-category="${escapeHtml(cat)}" style="width:${pct}%"></div></div>
-      </div>`;
+      return `<button type="button" class="bar-row bar-row-btn" data-gallery-cat="${escapeHtml(cat)}" title="去策展厅查看「${escapeHtml(cat)}」">
+        <span class="bar-label"><span>${escapeHtml(cat)}</span><span>${list.length} 件 · ${years} 年</span></span>
+        <span class="bar-track"><span class="bar-fill" data-category="${escapeHtml(cat)}" style="width:${pct}%"></span></span>
+      </button>`;
     })
     .join('');
+
+  const destHost = document.getElementById('insight-destinations');
+  if (destHost) {
+    const destCounts = Catalog.DESTINATIONS
+      .map((dest) => ({
+        label: dest.label,
+        count: state.exhibits.filter((item) => item.destination === dest.value).length
+      }))
+      .filter((entry) => entry.count > 0);
+    destHost.hidden = !destCounts.length;
+    destHost.innerHTML = destCounts.length
+      ? `<span class="dest-summary-label">告别去向</span>${destCounts.map((entry) => `<span class="dest-pill">${escapeHtml(entry.label)} <em>${entry.count}</em></span>`).join('')}`
+      : '';
+  }
 
   const spot = document.getElementById('insight-spotlight');
   if (!state.exhibits.length) {
@@ -198,8 +212,12 @@ export function refreshArchive() {
 }
 
 export function mountArchive(nextHooks = {}) {
-  hooks = nextHooks;
+  hooks = { onMutated() {}, onSelectCategory() {}, ...nextHooks };
   refreshArchive();
+  document.getElementById('insight-bars').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-gallery-cat]');
+    if (btn && hooks.onSelectCategory) hooks.onSelectCategory(btn.dataset.galleryCat);
+  });
   document.getElementById('btn-export-json').addEventListener('click', exportJson);
   document.getElementById('btn-import-json').addEventListener('click', () => {
     if (!armImport()) return;

@@ -1,6 +1,6 @@
 import { refreshArchive, mountArchive } from './archive.js';
 import { mountCeremony, refreshCeremony, startEdit } from './ceremony.js';
-import { applyGalleryHash, galleryHash, galleryVisibleIds, mountGallery, refreshGallery, revealFreshExhibit } from './gallery.js';
+import { applyGalleryHash, galleryHash, galleryVisibleIds, mountGallery, openGalleryCategory, refreshGallery, revealFreshExhibit } from './gallery.js';
 import { refreshHall, mountHall } from './home.js';
 import { mountExhibit, openExhibit } from './exhibit.js';
 import { closeModal } from './modal.js';
@@ -124,9 +124,17 @@ function refreshAllRooms() {
   refreshCeremony();
 }
 
+function goToCategory(cat) {
+  switchView('gallery', 'push');
+  openGalleryCategory(cat);
+}
+
 mountArchive({
   onMutated() {
     refreshAllRooms();
+  },
+  onSelectCategory(cat) {
+    goToCategory(cat);
   }
 });
 mountExhibit({
@@ -140,6 +148,9 @@ mountExhibit({
   onDeleted() {
     refreshAllRooms();
     switchView('gallery', 'push');
+  },
+  onSelectCategory(cat) {
+    goToCategory(cat);
   }
 });
 mountCeremony({

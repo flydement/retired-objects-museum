@@ -235,7 +235,7 @@
             <div id="step-panel-2" class="step-panel" hidden>
               <div class="form-grid">
                 <div class="field field-full">
-                  <label for="input-name" class="field-label"><span>物品名称<span class="field-required">*</span></span></label>
+                  <label for="input-name" class="field-label"><span>物品名称<span class="field-required">*</span></span><span class="char-count" id="count-name">0/32</span></label>
                   <input type="text" id="input-name" name="name" class="field-input" maxlength="32" placeholder="例如：陪我跑过三个冬天的旧耳机" required />
                 </div>
                 <div class="form-row-3">
@@ -267,7 +267,7 @@
                   <textarea id="input-highlight" name="highlight" class="field-textarea" rows="3" maxlength="240" placeholder="它陪你经历过哪一个时刻、地方或季节？" required></textarea>
                 </div>
                 <div class="field field-full">
-                  <label for="input-eulogy" class="field-label"><span>写给它的退役感言<span class="field-required">*</span></span><span class="char-count" id="count-eulogy">0/220</span></label>
+                  <label for="input-eulogy" class="field-label"><span>写给它的退役感言<span class="field-required">*</span></span><span class="field-label-meta"><button type="button" class="text-btn eulogy-prompt-btn" id="btn-eulogy-prompt">换个开头</button><span class="char-count" id="count-eulogy">0/220</span></span></label>
                   <textarea id="input-eulogy" name="eulogy" class="field-textarea" rows="3" maxlength="220" placeholder="最后想对它说的一句话，也会印在纪念门票上。" required></textarea>
                 </div>
               </div>
@@ -303,6 +303,7 @@
           <article class="archive-card">
             <h2 class="archive-card-title">馆藏气色</h2>
             <div class="insight-bars" id="insight-bars"></div>
+            <div class="insight-destinations" id="insight-destinations" aria-label="告别去向统计"></div>
             <p class="insight-spotlight" id="insight-spotlight"></p>
           </article>
           <article class="archive-card">
@@ -355,7 +356,7 @@
             <div class="detail-content-col">
               <div class="detail-header-meta">
                 <span class="catalog-no" id="detail-header-no"></span>
-                <span class="detail-cat-pill" id="detail-category"></span>
+                <button type="button" class="detail-cat-pill" id="detail-category" title="去策展厅查看同分类旧物"></button>
               </div>
               <h1 class="detail-title" id="detail-title">展签</h1>
               <div class="service-timeline" aria-label="服役时间轴">
@@ -397,7 +398,13 @@
         <div class="ticket-modal-header">
           <p class="section-kicker">Commemorative Pass</p>
           <h2 class="ticket-modal-title" id="ticket-modal-title">旧物退役纪念门票</h2>
-          <p class="ticket-modal-sub">棉纸底、票根缺口、虚线副券与朱红印章。手机上可唤起系统分享，电脑上会下载高清 PNG。</p>
+          <div class="ticket-header-row">
+            <p class="ticket-modal-sub">棉纸底或月夜墨底、票根缺口、虚线副券与朱红印章。手机上可唤起系统分享，电脑上会下载高清 PNG。</p>
+            <div class="ticket-theme-toggle" role="group" aria-label="门票纸色">
+              <button type="button" class="ticket-theme-btn is-active" id="ticket-theme-day" aria-pressed="true">棉纸日间</button>
+              <button type="button" class="ticket-theme-btn" id="ticket-theme-night" aria-pressed="false">月夜墨底</button>
+            </div>
+          </div>
         </div>
         <div class="ticket-canvas-stage"><canvas id="ticket-canvas" width="1600" height="680" aria-label="旧物退役纪念门票预览"></canvas></div>
         <div class="ticket-modal-footer">
