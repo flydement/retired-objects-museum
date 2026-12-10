@@ -230,6 +230,29 @@ export function mountExhibit(nextHooks) {
     }
   });
 
+  const linkBtn = document.getElementById('detail-link-btn');
+  if (linkBtn) {
+    linkBtn.addEventListener('click', async () => {
+      const current = findExhibit(currentId);
+      if (!current) return;
+      const url = `${window.location.origin}${window.location.pathname}#exhibit/${encodeURIComponent(current.id)}`;
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(url);
+        else {
+          const area = document.createElement('textarea');
+          area.value = url;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          area.remove();
+        }
+        showToast(current.isBuiltIn ? '展签链接已复制。' : '链接已复制（个人入馆仅在本机浏览器可打开）。');
+      } catch (err) {
+        showToast('链接复制未成功，请直接复制地址栏。');
+      }
+    });
+  }
+
   document.getElementById('detail-ticket-btn').addEventListener('click', () => {
     const current = findExhibit(currentId);
     if (current) openTicket(current);

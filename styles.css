@@ -2849,6 +2849,7 @@ button.brand-mark {
   .back-top,
   .toast-container,
   .archive-actions,
+  .batch-bar,
   .footer-keys,
   .card-fav,
   .feature-shuffle,
@@ -2868,6 +2869,114 @@ button.brand-mark {
   .exhibit-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
+}
+
+/* Interactive stats band, batch curation & annual report modal ----------- */
+.stat-item-btn {
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+
+.stat-item-btn:hover {
+  background: var(--paper-2);
+}
+
+.stat-item-btn:hover .stat-value {
+  color: var(--cinnabar);
+}
+
+.batch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--cinnabar);
+  box-shadow: var(--shadow);
+}
+
+.batch-count {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--cinnabar);
+  letter-spacing: 0.04em;
+}
+
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-select-mark {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: rgba(251, 252, 253, 0.94);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  pointer-events: none;
+  transition: background var(--ease), border-color var(--ease), color var(--ease);
+}
+
+html[data-theme="night"] .card-select-mark {
+  background: rgba(20, 27, 36, 0.86);
+  border-color: rgba(244, 247, 248, 0.4);
+}
+
+.card-select-mark.is-checked {
+  background: var(--cinnabar);
+  border-color: var(--cinnabar);
+  color: #fffaf6;
+}
+
+.exhibit-card.is-selected,
+.tl-card.is-selected {
+  box-shadow: 0 0 0 2px var(--cinnabar), var(--shadow-lift);
+  border-color: var(--cinnabar);
+}
+
+.tl-card .card-select-mark {
+  top: 10px;
+  left: 10px;
+}
+
+.annual-dialog {
+  width: min(720px, 100%);
+}
+
+.annual-year-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.annual-canvas-stage {
+  padding: 14px;
+}
+
+.annual-canvas-stage canvas {
+  max-height: 62vh;
+  width: auto;
+  max-width: 100%;
+  border-radius: 6px;
 }
 
 

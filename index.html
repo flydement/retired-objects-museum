@@ -92,10 +92,10 @@
         </section>
         <div class="container stats-wrap">
           <section class="stats-band" aria-label="馆藏总计">
-            <div class="stat-item"><span class="stat-value" id="stat-total-objects">0</span><span class="stat-label">馆藏旧物</span></div>
-            <div class="stat-item"><span class="stat-value" id="stat-total-years">0</span><span class="stat-label">累计服役年</span></div>
-            <div class="stat-item"><span class="stat-value" id="stat-total-tributes">0</span><span class="stat-label">收到致敬</span></div>
-            <div class="stat-item"><span class="stat-value" id="stat-favorites">0</span><span class="stat-label">心头藏品</span></div>
+            <button type="button" class="stat-item stat-item-btn" data-stat-jump="all" title="进入策展厅查看全部旧物"><span class="stat-value" id="stat-total-objects">0</span><span class="stat-label">馆藏旧物</span></button>
+            <button type="button" class="stat-item stat-item-btn" data-stat-jump="years" title="按服役最久排序查看"><span class="stat-value" id="stat-total-years">0</span><span class="stat-label">累计服役年</span></button>
+            <button type="button" class="stat-item stat-item-btn" data-stat-jump="tributes" title="按致敬最多排序查看"><span class="stat-value" id="stat-total-tributes">0</span><span class="stat-label">收到致敬</span></button>
+            <button type="button" class="stat-item stat-item-btn" data-stat-jump="fav" title="只看收入心头的藏品"><span class="stat-value" id="stat-favorites">0</span><span class="stat-label">心头藏品</span></button>
           </section>
         </div>
         <section class="museum-section home-recent" id="recent-section">
@@ -142,6 +142,7 @@
             <div class="category-tabs" id="category-tabs" role="tablist" aria-label="按分类筛选展品"></div>
             <div class="toolbar-cluster">
               <button type="button" class="chip-toggle" id="favorites-only-btn" aria-pressed="false">只看心头</button>
+              <button type="button" class="chip-toggle" id="gallery-batch-btn" aria-pressed="false">批量策展</button>
               <label class="sort-label"><span class="sr-only">按告别去向筛选</span>
                 <select id="gallery-dest" class="sort-select" aria-label="按告别去向筛选">
                   <option value="全部">全部去向</option>
@@ -167,6 +168,16 @@
         <div class="gallery-meta-row">
           <span id="gallery-count-label">正在整理展柜…</span>
           <button type="button" class="text-btn" id="btn-clear-filters" hidden>清除筛选</button>
+        </div>
+        <div class="batch-bar" id="batch-bar" role="region" aria-label="批量策展操作" hidden>
+          <span class="batch-count" id="batch-count">已选 0 件</span>
+          <div class="batch-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="batch-select-page">全选本页</button>
+            <button type="button" class="btn btn-outline btn-sm" id="batch-fav-add">收入心头</button>
+            <button type="button" class="btn btn-outline btn-sm" id="batch-fav-remove">移出心头</button>
+            <button type="button" class="btn btn-pine btn-sm" id="batch-export-md">导出所选手账 (.md)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="batch-exit">完成</button>
+          </div>
         </div>
         <div class="exhibit-grid" id="exhibit-grid" aria-live="polite"><p class="gallery-loading">正在整理展柜…</p></div>
         <nav class="pager" id="gallery-pager" aria-label="展柜分页" hidden></nav>
@@ -321,10 +332,13 @@
               <div class="bar-track"><div class="bar-fill storage-meter-fill" id="storage-meter-fill" style="width:0%"></div></div>
             </div>
             <div class="archive-actions">
+              <button type="button" class="btn btn-pine" id="btn-open-annual">生成年度回顾卡</button>
               <button type="button" class="btn btn-outline" id="btn-export-json">导出 JSON 备份</button>
               <button type="button" class="btn btn-outline" id="btn-export-markdown">导出馆藏手账 (.md)</button>
               <button type="button" class="btn btn-outline" id="btn-print-archive">打印馆藏清单</button>
-              <button type="button" class="btn btn-outline" id="btn-import-json">从备份恢复</button>
+              <button type="button" class="btn btn-outline" id="btn-merge-json">合并导入备份</button>
+              <input type="file" id="merge-json-input" accept="application/json,.json" class="sr-only" />
+              <button type="button" class="btn btn-outline" id="btn-import-json">覆盖恢复</button>
               <input type="file" id="import-json-input" accept="application/json,.json" class="sr-only" />
               <button type="button" class="btn btn-ghost" id="btn-reset-archive">恢复开馆馆藏</button>
             </div>
@@ -387,6 +401,7 @@
                 <button type="button" class="btn btn-outline" id="detail-fav-btn" aria-pressed="false">收入心头</button>
                 <button type="button" class="btn btn-pine" id="detail-ticket-btn">导出纪念门票</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="detail-copy-btn">复制馆签</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="detail-link-btn">复制链接</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="detail-edit-btn" hidden>修订详签</button>
                 <div class="delete-confirm-group" id="detail-delete-group" hidden>
                   <button type="button" class="btn btn-danger-outline btn-sm" id="detail-delete-btn">移出馆藏</button>
@@ -426,6 +441,32 @@
           <div class="ticket-btn-group">
             <button type="button" class="btn btn-outline" data-close-modal>返回展签</button>
             <button type="button" class="btn btn-cinnabar" id="btn-download-ticket">保存或分享纪念门票</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="modal-backdrop" id="annual-modal" role="dialog" aria-modal="true" aria-labelledby="annual-modal-title" hidden>
+      <div class="modal-dialog ticket-dialog annual-dialog">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭年度回顾卡">×</button>
+        <div class="ticket-modal-header">
+          <p class="section-kicker">Annual Chronicle</p>
+          <h2 class="ticket-modal-title" id="annual-modal-title">年度退役回顾卡</h2>
+          <div class="ticket-header-row">
+            <label class="annual-year-wrap"><span class="sr-only">选择年份</span>
+              <select id="annual-year-select" class="sort-select" aria-label="选择回顾年份"></select>
+            </label>
+            <div class="ticket-theme-toggle" role="group" aria-label="回顾卡纸色">
+              <button type="button" class="ticket-theme-btn is-active" id="annual-theme-day" aria-pressed="true">棉纸日间</button>
+              <button type="button" class="ticket-theme-btn" id="annual-theme-night" aria-pressed="false">月夜墨底</button>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-canvas-stage annual-canvas-stage"><canvas id="annual-canvas" width="1200" height="1500" aria-label="年度退役回顾卡预览"></canvas></div>
+        <div class="ticket-modal-footer">
+          <span class="ticket-spec">1200 × 1500 · PNG</span>
+          <div class="ticket-btn-group">
+            <button type="button" class="btn btn-outline" data-close-modal>返回馆务</button>
+            <button type="button" class="btn btn-cinnabar" id="btn-download-annual">保存或分享回顾卡</button>
           </div>
         </div>
       </div>

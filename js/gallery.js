@@ -1,6 +1,7 @@
 import { bindFavoriteClicks, fillExhibitList } from './cards.js';
 import { escapeHtml } from './html.js';
-import { Catalog, SORT_KEYS, findExhibit, savePrefs, serviceYears, state, toggleFavorite } from './store.js';
+import { Catalog, SORT_KEYS, commitArchive, findExhibit, savePrefs, serviceYears, state, todayIsoDate, toggleFavorite } from './store.js';
+import { showToast } from './toast.js';
 
 const PAGE_SIZE = 9;
 const DEST_VALUES = Catalog.DESTINATIONS.map((item) => item.value);
@@ -18,6 +19,8 @@ const query = {
 let freshId = null;
 let filtersOpen = false;
 let searchHashTimer = 0;
+let batchMode = false;
+const selectedIds = new Set();
 
 function hashParts() {
   const raw = location.hash.startsWith('#') ? location.hash.slice(1) : '';
@@ -112,6 +115,14 @@ function visibleItems() {
   return items;
 }
 
+function currentPageItems() {
+  const items = visibleItems();
+  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const page = Math.min(query.page, pages);
+  const start = (page - 1) * PAGE_SIZE;
+  return items.slice(start, start + PAGE_SIZE);
+}
+
 function findGalleryCard(id) {
   const grid = document.getElementById('exhibit-grid');
   if (!grid || !id) return null;
@@ -120,6 +131,70 @@ function findGalleryCard(id) {
 
 export function galleryVisibleIds() {
   return visibleItems().map((item) => item.id);
+}
+
+function pruneSelection() {
+  const existing = new Set(state.exhibits.map((item) => item.id));
+  [...selectedIds].forEach((id) => {
+    if (!existing.has(id)) selectedIds.delete(id);
+  });
+}
+
+function syncBatchBar() {
+  pruneSelection();
+  const bar = document.getElementById('batch-bar');
+  const toggleBtn = document.getElementById('gallery-batch-btn');
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('is-on', batchMode);
+    toggleBtn.setAttribute('aria-pressed', batchMode ? 'true' : 'false');
+  }
+  if (!bar) return;
+  bar.hidden = !batchMode;
+  if (!batchMode) return;
+  const countEl = document.getElementById('batch-count');
+  if (countEl) countEl.textContent = `已选 ${selectedIds.size} 件`;
+  const hasSelection = selectedIds.size > 0;
+  ['batch-fav-add', 'batch-fav-remove', 'batch-export-md'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = !hasSelection;
+  });
+  const pageItems = currentPageItems();
+  const allSelected = pageItems.length > 0 && pageItems.every((item) => selectedIds.has(item.id));
+  const selectPageBtn = document.getElementById('batch-select-page');
+  if (selectPageBtn) selectPageBtn.textContent = allSelected ? '取消全选本页' : '全选本页';
+}
+
+function exportSelectedMarkdown() {
+  const chosen = state.exhibits.filter((item) => selectedIds.has(item.id));
+  if (!chosen.length) return;
+  const today = todayIsoDate();
+  const lines = [
+    '# 旧物退役博物馆 · 精选馆藏手账',
+    '',
+    `> 导出日期：${today} · 精选 ${chosen.length} 件`,
+    ''
+  ];
+  chosen.forEach((item) => {
+    const dur = Catalog.computeServiceDuration(item.startYear, item.endYear);
+    lines.push(`## ${item.catalogNo} · ${item.name}`);
+    lines.push('');
+    lines.push(`- **分类与去向**：${item.category} · ${item.destination}`);
+    lines.push(`- **服役时长**：${item.startYear} — ${item.endYear}（${dur.yearsLabel}，${dur.daysLabel}）`);
+    lines.push(`- **高光瞬间**：${item.highlight}`);
+    lines.push('');
+    lines.push(`> ${item.eulogy}`);
+    lines.push('');
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `旧物退役精选手账-${today.replace(/-/g, '')}.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`已导出 ${chosen.length} 件旧物的 Markdown 手账。`);
 }
 
 function renderTabs() {
@@ -192,7 +267,7 @@ function syncFiltersToggle() {
   const bar = document.getElementById('curatorial-bar');
   const toggle = document.getElementById('gallery-filters-toggle');
   if (!bar || !toggle) return;
-  const activeFilters = query.cat !== '全部' || query.dest !== '全部' || query.fav || query.sort !== 'display' || query.view !== 'grid';
+  const activeFilters = query.cat !== '全部' || query.dest !== '全部' || query.fav || query.sort !== 'display' || query.view !== 'grid' || batchMode;
   bar.classList.toggle('is-filters-open', filtersOpen);
   toggle.setAttribute('aria-expanded', filtersOpen ? 'true' : 'false');
   toggle.classList.toggle('is-on', activeFilters || filtersOpen);
@@ -236,7 +311,12 @@ function render() {
     grid.innerHTML = `<div class="empty-gallery"><p>${escapeHtml(reason)}</p><button type="button" class="btn btn-outline btn-sm js-reset-filters">显示全部馆藏</button></div>`;
   } else {
     const groupByYear = query.view === 'timeline' && (query.sort === 'display' || query.sort === 'end');
-    fillExhibitList(grid, pageItems, query.view, { highlight: query.q.trim(), groupByYear });
+    fillExhibitList(grid, pageItems, query.view, {
+      highlight: query.q.trim(),
+      groupByYear,
+      batchMode,
+      selectedIds
+    });
     if (freshId) {
       const card = findGalleryCard(freshId);
       if (card) card.classList.add('is-fresh');
@@ -245,6 +325,7 @@ function render() {
   renderPager(items.length);
   renderTabs();
   syncControls();
+  syncBatchBar();
   syncFiltersToggle();
 }
 
@@ -323,11 +404,27 @@ export function openGalleryDestination(dest) {
   render();
 }
 
+export function openGalleryPreset(preset) {
+  window.clearTimeout(searchHashTimer);
+  query.cat = '全部';
+  query.dest = '全部';
+  query.q = '';
+  query.fav = preset === 'fav';
+  if (preset === 'years' || preset === 'tributes') {
+    query.sort = preset;
+    state.sortKey = preset;
+    savePrefs();
+  }
+  query.page = 1;
+  writeQuery(false);
+  render();
+}
+
 export function refreshGallery() {
   render();
 }
 
-export function mountGallery() {
+export function mountGallery(hooks = {}) {
   fillDestinations();
   query.sort = state.sortKey;
   query.view = state.viewMode;
@@ -341,6 +438,60 @@ export function mountGallery() {
       syncFiltersToggle();
     });
   }
+
+  const batchBtn = document.getElementById('gallery-batch-btn');
+  const exitBatch = () => {
+    batchMode = false;
+    selectedIds.clear();
+    render();
+  };
+  if (batchBtn) {
+    batchBtn.addEventListener('click', () => {
+      batchMode = !batchMode;
+      if (!batchMode) selectedIds.clear();
+      render();
+    });
+  }
+  document.getElementById('batch-exit')?.addEventListener('click', exitBatch);
+  document.getElementById('batch-select-page')?.addEventListener('click', () => {
+    const pageItems = currentPageItems();
+    const allSelected = pageItems.length > 0 && pageItems.every((item) => selectedIds.has(item.id));
+    pageItems.forEach((item) => {
+      if (allSelected) selectedIds.delete(item.id);
+      else selectedIds.add(item.id);
+    });
+    render();
+  });
+  document.getElementById('batch-fav-add')?.addEventListener('click', () => {
+    if (!selectedIds.size) return;
+    let added = 0;
+    const saved = commitArchive(() => {
+      selectedIds.forEach((id) => {
+        if (!state.favorites.includes(id)) {
+          state.favorites.push(id);
+          added += 1;
+        }
+      });
+    });
+    if (!saved) return;
+    showToast(added ? `已将 ${added} 件旧物收入心头。` : '所选旧物都已在心头。');
+    render();
+    if (hooks.onChanged) hooks.onChanged();
+  });
+  document.getElementById('batch-fav-remove')?.addEventListener('click', () => {
+    if (!selectedIds.size) return;
+    let removed = 0;
+    const saved = commitArchive(() => {
+      const before = state.favorites.length;
+      state.favorites = state.favorites.filter((id) => !selectedIds.has(id));
+      removed = before - state.favorites.length;
+    });
+    if (!saved) return;
+    showToast(removed ? `已将 ${removed} 件旧物移出心头。` : '所选旧物不在心头列表里。');
+    render();
+    if (hooks.onChanged) hooks.onChanged();
+  });
+  document.getElementById('batch-export-md')?.addEventListener('click', exportSelectedMarkdown);
 
   document.getElementById('category-tabs').addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -436,9 +587,32 @@ export function mountGallery() {
     render();
   }
 
-  bindFavoriteClicks(document.getElementById('exhibit-grid'), (id) => {
+  const gridEl = document.getElementById('exhibit-grid');
+  bindFavoriteClicks(gridEl, (id) => {
     if (!findExhibit(id)) return;
     toggleFavorite(id);
+    render();
+    if (hooks.onChanged) hooks.onChanged();
+  });
+
+  gridEl.addEventListener('click', (event) => {
+    const batchToggle = event.target.closest('[data-batch-toggle]');
+    if (batchToggle) {
+      event.preventDefault();
+      const id = batchToggle.dataset.batchToggle;
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      render();
+      return;
+    }
+    if (!event.target.closest('.js-reset-filters')) return;
+    window.clearTimeout(searchHashTimer);
+    query.cat = '全部';
+    query.dest = '全部';
+    query.q = '';
+    query.fav = false;
+    query.page = 1;
+    writeQuery(true);
     render();
   });
 
@@ -452,17 +626,5 @@ export function mountGallery() {
     if (!heading) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  });
-
-  document.getElementById('exhibit-grid').addEventListener('click', (event) => {
-    if (!event.target.closest('.js-reset-filters')) return;
-    window.clearTimeout(searchHashTimer);
-    query.cat = '全部';
-    query.dest = '全部';
-    query.q = '';
-    query.fav = false;
-    query.page = 1;
-    writeQuery(true);
-    render();
   });
 }

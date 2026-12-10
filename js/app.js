@@ -7,6 +7,7 @@ import {
   mountGallery,
   openGalleryCategory,
   openGalleryDestination,
+  openGalleryPreset,
   refreshGallery,
   revealFreshExhibit
 } from './gallery.js';
@@ -142,8 +143,18 @@ initShell({
     if (search) search.focus();
   }
 });
-mountHall(showExhibit);
-mountGallery();
+mountHall(showExhibit, {
+  onStatJump(preset) {
+    switchView('gallery', 'push');
+    openGalleryPreset(preset);
+  }
+});
+mountGallery({
+  onChanged() {
+    refreshHall();
+    refreshArchive();
+  }
+});
 
 function refreshAllRooms() {
   refreshHall();

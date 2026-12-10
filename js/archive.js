@@ -1,6 +1,9 @@
+import { drawAnnualReport, saveAnnualPng } from './annual.js';
 import { escapeHtml } from './html.js';
+import { bindModalDismiss, openModal } from './modal.js';
 import {
   Catalog,
+  commitArchive,
   renderCounts,
   replaceArchive,
   resetArchive,
@@ -18,6 +21,8 @@ let resetArmed = false;
 let resetTimer = null;
 let importArmed = false;
 let importTimer = null;
+let annualTheme = 'day';
+let annualYear = 'all';
 
 function renderInsights() {
   const cats = Catalog.CATEGORIES.filter((cat) => cat !== '全部' && state.exhibits.some((item) => item.category === cat));
@@ -99,7 +104,7 @@ function renderSummary() {
   const bytes = measureStorageBytes();
   renderStorageMeter(bytes);
   document.getElementById('archive-summary-text').textContent =
-    `馆内现有 ${state.exhibits.length} 件旧物，其中 ${customCount} 件是你亲手登记的。累计 ${totalServiceYears()} 年服役，${totalTributes()} 次致敬，${state.favorites.length} 件放在心头。备份、手账导出和恢复都在这一页完成。`;
+    `馆内现有 ${state.exhibits.length} 件旧物，其中 ${customCount} 件是你亲手登记的。累计 ${totalServiceYears()} 年服役，${totalTributes()} 次致敬，${state.favorites.length} 件放在心头。年鉴、备份与手账都在这一页完成。`;
 }
 
 function downloadBlob(blob, filename) {
@@ -165,11 +170,11 @@ function exportMarkdown() {
   showToast('馆藏手账（Markdown）已导出。');
 }
 
-function importFile(file) {
+function readBackupFile(file, inputId, onParsed) {
   if (!file) return;
   if (file.size > 8 * 1024 * 1024) {
     showToast('备份超过 8 MB，请确认它是本馆导出的 JSON。');
-    document.getElementById('import-json-input').value = '';
+    document.getElementById(inputId).value = '';
     return;
   }
   const reader = new FileReader();
@@ -187,30 +192,113 @@ function importFile(file) {
         showToast('备份格式无法识别，已取消导入。');
         return;
       }
-      const maxSeq = sanitized.reduce((max, item) => {
-        const matched = String(item.catalogNo || '').match(/NO\.(\d+)/);
-        const num = matched ? parseInt(matched[1], 10) : 0;
-        return Math.max(max, num);
-      }, 6);
-      const nextSequence = Math.max(maxSeq + 1, parseInt(parsed.nextSequence, 10) || maxSeq + 1);
-      const saved = replaceArchive(sanitized, nextSequence, Array.isArray(parsed.favorites) ? parsed.favorites : []);
-      if (!saved) return;
-      renderCounts();
-      renderInsights();
-      renderSummary();
-      if (hooks.onMutated) hooks.onMutated();
-      const skipped = list.length - sanitized.length;
-      showToast(skipped
-        ? `已恢复 ${sanitized.length} 件，跳过 ${skipped} 件无法识别的记录。`
-        : `已恢复 ${sanitized.length} 件馆藏。`);
+      onParsed(parsed, sanitized, list.length - sanitized.length);
     } catch (err) {
       console.error(err);
       showToast('无法解析这个 JSON。请确认它是本馆导出的备份。');
     } finally {
-      document.getElementById('import-json-input').value = '';
+      document.getElementById(inputId).value = '';
     }
   };
   reader.readAsText(file, 'utf-8');
+}
+
+function importFile(file) {
+  readBackupFile(file, 'import-json-input', (parsed, sanitized, skipped) => {
+    const maxSeq = sanitized.reduce((max, item) => {
+      const matched = String(item.catalogNo || '').match(/NO\.(\d+)/);
+      const num = matched ? parseInt(matched[1], 10) : 0;
+      return Math.max(max, num);
+    }, 6);
+    const nextSequence = Math.max(maxSeq + 1, parseInt(parsed.nextSequence, 10) || maxSeq + 1);
+    const saved = replaceArchive(sanitized, nextSequence, Array.isArray(parsed.favorites) ? parsed.favorites : []);
+    if (!saved) return;
+    refreshArchive();
+    if (hooks.onMutated) hooks.onMutated();
+    showToast(skipped
+      ? `已恢复 ${sanitized.length} 件，跳过 ${skipped} 件无法识别的记录。`
+      : `已恢复 ${sanitized.length} 件馆藏。`);
+  });
+}
+
+function mergeBackupFile(file) {
+  readBackupFile(file, 'merge-json-input', (parsed, sanitized) => {
+    const existingIds = new Set(state.exhibits.map((item) => item.id));
+    const existingKeys = new Set(state.exhibits.map((item) => `${item.name}|${item.startYear}|${item.endYear}`));
+    const existingNos = new Set(state.exhibits.map((item) => item.catalogNo));
+    let added = 0;
+    const incomingFavs = new Set(Array.isArray(parsed.favorites) ? parsed.favorites : []);
+    const saved = commitArchive(() => {
+      sanitized.forEach((item) => {
+        const key = `${item.name}|${item.startYear}|${item.endYear}`;
+        if (existingIds.has(item.id) || existingKeys.has(key)) return;
+        const copy = { ...item };
+        if (existingNos.has(copy.catalogNo)) {
+          copy.catalogNo = Catalog.formatCatalogNo(state.nextSequence);
+          state.nextSequence += 1;
+        } else {
+          const matched = String(copy.catalogNo).match(/NO\.(\d+)/);
+          if (matched) {
+            const num = parseInt(matched[1], 10);
+            if (Number.isFinite(num) && num >= state.nextSequence) state.nextSequence = num + 1;
+          }
+        }
+        state.exhibits.unshift(copy);
+        existingIds.add(copy.id);
+        existingKeys.add(key);
+        existingNos.add(copy.catalogNo);
+        if (incomingFavs.has(item.id) && !state.favorites.includes(copy.id)) {
+          state.favorites.push(copy.id);
+        }
+        added += 1;
+      });
+    });
+    if (!saved) return;
+    refreshArchive();
+    if (hooks.onMutated) hooks.onMutated();
+    showToast(added ? `已合并新增 ${added} 件旧物，跳过重复记录。` : '这份备份里的旧物都已经在本馆里了。');
+  });
+}
+
+function syncAnnualThemeButtons() {
+  const dayBtn = document.getElementById('annual-theme-day');
+  const nightBtn = document.getElementById('annual-theme-night');
+  if (!dayBtn || !nightBtn) return;
+  const isNight = annualTheme === 'night';
+  dayBtn.classList.toggle('is-active', !isNight);
+  nightBtn.classList.toggle('is-active', isNight);
+  dayBtn.setAttribute('aria-pressed', isNight ? 'false' : 'true');
+  nightBtn.setAttribute('aria-pressed', isNight ? 'true' : 'false');
+}
+
+function annualExhibitsFor(year) {
+  if (!year || year === 'all') return state.exhibits.slice();
+  const y = Number(year);
+  return state.exhibits.filter((item) => Number(item.endYear) === y);
+}
+
+async function renderAnnualCanvas() {
+  const canvas = document.getElementById('annual-canvas');
+  if (!canvas) return;
+  await drawAnnualReport(canvas, annualExhibitsFor(annualYear), {
+    year: annualYear,
+    theme: annualTheme
+  });
+}
+
+async function openAnnualModal() {
+  const select = document.getElementById('annual-year-select');
+  if (select) {
+    const years = [...new Set(state.exhibits.map((item) => Number(item.endYear)).filter(Number.isFinite))].sort((a, b) => b - a);
+    select.innerHTML = '<option value="all">全部馆藏年鉴</option>'
+      + years.map((y) => `<option value="${y}">${y} 年度退役回顾</option>`).join('');
+    annualYear = 'all';
+    select.value = 'all';
+  }
+  annualTheme = state.theme === 'night' ? 'night' : 'day';
+  syncAnnualThemeButtons();
+  openModal(document.getElementById('annual-modal'));
+  await renderAnnualCanvas();
 }
 
 function onReset() {
@@ -232,9 +320,7 @@ function onReset() {
   button.textContent = '恢复开馆馆藏';
   button.classList.remove('btn-danger-outline');
   if (!resetArchive()) return;
-  renderCounts();
-  renderInsights();
-  renderSummary();
+  refreshArchive();
   if (hooks.onMutated) hooks.onMutated();
   showToast('已恢复 6 件开馆馆藏。');
 }
@@ -248,14 +334,14 @@ function armImport() {
     clearTimeout(importTimer);
     importTimer = setTimeout(() => {
       importArmed = false;
-      button.textContent = '从备份恢复';
+      button.textContent = '覆盖恢复';
       button.classList.remove('btn-danger-outline');
     }, 4200);
     return false;
   }
   clearTimeout(importTimer);
   importArmed = false;
-  button.textContent = '从备份恢复';
+  button.textContent = '覆盖恢复';
   button.classList.remove('btn-danger-outline');
   return true;
 }
@@ -269,6 +355,40 @@ export function refreshArchive() {
 export function mountArchive(nextHooks = {}) {
   hooks = { onMutated() {}, onSelectCategory() {}, onSelectDestination() {}, ...nextHooks };
   refreshArchive();
+
+  const annualModal = document.getElementById('annual-modal');
+  if (annualModal) bindModalDismiss(annualModal);
+  document.getElementById('btn-open-annual')?.addEventListener('click', openAnnualModal);
+  document.getElementById('annual-year-select')?.addEventListener('change', (event) => {
+    annualYear = event.target.value || 'all';
+    renderAnnualCanvas();
+  });
+  document.getElementById('annual-theme-day')?.addEventListener('click', () => {
+    if (annualTheme === 'day') return;
+    annualTheme = 'day';
+    syncAnnualThemeButtons();
+    renderAnnualCanvas();
+  });
+  document.getElementById('annual-theme-night')?.addEventListener('click', () => {
+    if (annualTheme === 'night') return;
+    annualTheme = 'night';
+    syncAnnualThemeButtons();
+    renderAnnualCanvas();
+  });
+  document.getElementById('btn-download-annual')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-download-annual');
+    btn.disabled = true;
+    try {
+      const result = await saveAnnualPng(document.getElementById('annual-canvas'), annualYear);
+      if (result === 'shared') showToast('已唤起系统分享 · 年度回顾卡。');
+      else if (result === 'downloaded') showToast('已保存年度回顾卡图片。');
+    } catch (err) {
+      showToast('年度回顾卡导出失败，请重试。');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   document.getElementById('insight-bars').addEventListener('click', (event) => {
     const btn = event.target.closest('[data-gallery-cat]');
     if (btn && hooks.onSelectCategory) hooks.onSelectCategory(btn.dataset.galleryCat);
@@ -281,10 +401,15 @@ export function mountArchive(nextHooks = {}) {
     });
   }
   document.getElementById('btn-export-json').addEventListener('click', exportJson);
-  const mdBtn = document.getElementById('btn-export-markdown');
-  if (mdBtn) mdBtn.addEventListener('click', exportMarkdown);
-  const printBtn = document.getElementById('btn-print-archive');
-  if (printBtn) printBtn.addEventListener('click', () => window.print());
+  document.getElementById('btn-export-markdown')?.addEventListener('click', exportMarkdown);
+  document.getElementById('btn-print-archive')?.addEventListener('click', () => window.print());
+  document.getElementById('btn-merge-json')?.addEventListener('click', () => {
+    document.getElementById('merge-json-input').click();
+  });
+  document.getElementById('merge-json-input')?.addEventListener('change', (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (file) mergeBackupFile(file);
+  });
   document.getElementById('btn-import-json').addEventListener('click', () => {
     if (!armImport()) return;
     document.getElementById('import-json-input').click();

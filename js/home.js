@@ -64,7 +64,7 @@ export function refreshHall() {
 
 let lastWanderId = null;
 
-export function mountHall(open) {
+export function mountHall(open, hooks = {}) {
   openExhibit = open;
   refreshHall();
   document.getElementById('hero-wander').addEventListener('click', () => {
@@ -75,6 +75,11 @@ export function mountHall(open) {
     const pick = pool[Math.floor(Math.random() * pool.length)];
     lastWanderId = pick.id;
     openExhibit(pick.id);
+  });
+  document.querySelectorAll('[data-stat-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (typeof hooks.onStatJump === 'function') hooks.onStatJump(btn.dataset.statJump);
+    });
   });
   bindFavoriteClicks(document.getElementById('recent-grid'), (id) => {
     if (!findExhibit(id)) return;
