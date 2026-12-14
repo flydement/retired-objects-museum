@@ -6,9 +6,12 @@ import { showToast } from './toast.js';
 const PAGE_SIZE = 9;
 const DEST_VALUES = Catalog.DESTINATIONS.map((item) => item.value);
 
+const ORIGIN_VALUES = ['all', 'custom', 'builtin'];
+
 const query = {
   cat: '全部',
   dest: '全部',
+  origin: 'all',
   q: '',
   sort: 'display',
   view: 'grid',
@@ -40,6 +43,7 @@ export function galleryHash() {
   const params = new URLSearchParams();
   if (query.cat !== '全部') params.set('cat', query.cat);
   if (query.dest !== '全部') params.set('dest', query.dest);
+  if (query.origin !== 'all') params.set('origin', query.origin);
   const keyword = query.q.trim();
   if (keyword) params.set('q', keyword);
   if (query.sort !== 'display') params.set('sort', query.sort);
@@ -57,6 +61,8 @@ export function applyGalleryHash() {
   query.cat = Catalog.CATEGORIES.includes(cat) ? cat : '全部';
   const dest = params.get('dest');
   query.dest = DEST_VALUES.includes(dest) ? dest : '全部';
+  const origin = params.get('origin');
+  query.origin = ORIGIN_VALUES.includes(origin) ? origin : 'all';
   query.q = params.get('q') || '';
   if (params.has('sort')) {
     const sort = params.get('sort');
@@ -96,6 +102,8 @@ function visibleItems() {
   let items = state.exhibits.filter((item) => {
     if (query.cat !== '全部' && item.category !== query.cat) return false;
     if (query.dest !== '全部' && item.destination !== query.dest) return false;
+    if (query.origin === 'custom' && item.isBuiltIn) return false;
+    if (query.origin === 'builtin' && !item.isBuiltIn) return false;
     if (query.fav && !state.favorites.includes(item.id)) return false;
     if (!q) return true;
     return [item.catalogNo, item.name, item.category, item.destination, item.highlight, item.eulogy, item.startYear, item.endYear]
@@ -183,6 +191,10 @@ function exportSelectedMarkdown() {
     lines.push(`- **高光瞬间**：${item.highlight}`);
     lines.push('');
     lines.push(`> ${item.eulogy}`);
+    if (Array.isArray(item.notes) && item.notes.length) {
+      lines.push('');
+      item.notes.forEach((n) => lines.push(`- 追记（${n.date}）：${n.text}`));
+    }
     lines.push('');
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
@@ -267,7 +279,7 @@ function syncFiltersToggle() {
   const bar = document.getElementById('curatorial-bar');
   const toggle = document.getElementById('gallery-filters-toggle');
   if (!bar || !toggle) return;
-  const activeFilters = query.cat !== '全部' || query.dest !== '全部' || query.fav || query.sort !== 'display' || query.view !== 'grid' || batchMode;
+  const activeFilters = query.cat !== '全部' || query.dest !== '全部' || query.origin !== 'all' || query.fav || query.sort !== 'display' || query.view !== 'grid' || batchMode;
   bar.classList.toggle('is-filters-open', filtersOpen);
   toggle.setAttribute('aria-expanded', filtersOpen ? 'true' : 'false');
   toggle.classList.toggle('is-on', activeFilters || filtersOpen);
@@ -287,6 +299,8 @@ function render() {
   const label = document.getElementById('gallery-count-label');
   const tags = [];
   if (query.fav) tags.push('心头藏品');
+  if (query.origin === 'custom') tags.push('个人入馆');
+  if (query.origin === 'builtin') tags.push('常设馆藏');
   if (query.dest !== '全部') tags.push(query.dest);
   if (query.q.trim()) tags.push(`「${query.q.trim()}」`);
   const prefix = tags.length ? `${tags.join(' · ')} · ` : '';
@@ -300,14 +314,16 @@ function render() {
       ? `「${keyword}」· 策展厅 · 旧物退役博物馆`
       : '策展厅 · 旧物退役博物馆';
   }
-  document.getElementById('btn-clear-filters').hidden = query.cat === '全部' && query.dest === '全部' && !query.q.trim() && !query.fav;
+  document.getElementById('btn-clear-filters').hidden = query.cat === '全部' && query.dest === '全部' && query.origin === 'all' && !query.q.trim() && !query.fav;
 
   const grid = document.getElementById('exhibit-grid');
   if (!pageItems.length) {
     grid.className = 'exhibit-grid';
     const reason = query.fav
       ? '心头还空着。在展签或卡片上点一下心形，就能把旧物留在这里。'
-      : `没有找到和「${query.q.trim() || (query.dest !== '全部' ? query.dest : query.cat)}」有关的旧物。`;
+      : query.origin === 'custom'
+        ? '还没有你亲手登记的旧物。去「退役仪式」为第一件旧物办场告别吧。'
+        : `没有找到和「${query.q.trim() || (query.dest !== '全部' ? query.dest : query.cat)}」有关的旧物。`;
     grid.innerHTML = `<div class="empty-gallery"><p>${escapeHtml(reason)}</p><button type="button" class="btn btn-outline btn-sm js-reset-filters">显示全部馆藏</button></div>`;
   } else {
     const groupByYear = query.view === 'timeline' && (query.sort === 'display' || query.sort === 'end');
@@ -334,6 +350,7 @@ export function revealFreshExhibit(id) {
   freshId = id;
   query.cat = '全部';
   query.dest = '全部';
+  query.origin = 'all';
   query.q = '';
   query.fav = false;
   query.page = 1;
@@ -369,6 +386,8 @@ function syncControls() {
   document.getElementById('gallery-search-clear').hidden = query.q.length === 0;
   const destSelect = document.getElementById('gallery-dest');
   if (destSelect) destSelect.value = query.dest;
+  const originSelect = document.getElementById('gallery-origin');
+  if (originSelect) originSelect.value = query.origin;
   document.getElementById('gallery-sort').value = query.sort;
   const gridBtn = document.getElementById('view-grid-btn');
   const timeBtn = document.getElementById('view-timeline-btn');
@@ -386,6 +405,7 @@ export function openGalleryCategory(cat) {
   window.clearTimeout(searchHashTimer);
   query.cat = Catalog.CATEGORIES.includes(cat) ? cat : '全部';
   query.dest = '全部';
+  query.origin = 'all';
   query.q = '';
   query.fav = false;
   query.page = 1;
@@ -397,6 +417,7 @@ export function openGalleryDestination(dest) {
   window.clearTimeout(searchHashTimer);
   query.cat = '全部';
   query.dest = DEST_VALUES.includes(dest) ? dest : '全部';
+  query.origin = 'all';
   query.q = '';
   query.fav = false;
   query.page = 1;
@@ -408,6 +429,7 @@ export function openGalleryPreset(preset) {
   window.clearTimeout(searchHashTimer);
   query.cat = '全部';
   query.dest = '全部';
+  query.origin = 'all';
   query.q = '';
   query.fav = preset === 'fav';
   if (preset === 'years' || preset === 'tributes') {
@@ -543,6 +565,18 @@ export function mountGallery(hooks = {}) {
     render();
     searchInput.focus();
   });
+  document.getElementById('gallery-tour-btn')?.addEventListener('click', () => {
+    if (hooks.onStartTour) hooks.onStartTour(galleryVisibleIds());
+  });
+  const originSelect = document.getElementById('gallery-origin');
+  if (originSelect) {
+    originSelect.addEventListener('change', (event) => {
+      query.origin = ORIGIN_VALUES.includes(event.target.value) ? event.target.value : 'all';
+      query.page = 1;
+      writeQuery(true);
+      render();
+    });
+  }
   const destSelect = document.getElementById('gallery-dest');
   if (destSelect) {
     destSelect.addEventListener('change', (event) => {
@@ -572,6 +606,7 @@ export function mountGallery(hooks = {}) {
     window.clearTimeout(searchHashTimer);
     query.cat = '全部';
     query.dest = '全部';
+    query.origin = 'all';
     query.q = '';
     query.fav = false;
     query.page = 1;
@@ -609,6 +644,7 @@ export function mountGallery(hooks = {}) {
     window.clearTimeout(searchHashTimer);
     query.cat = '全部';
     query.dest = '全部';
+    query.origin = 'all';
     query.q = '';
     query.fav = false;
     query.page = 1;

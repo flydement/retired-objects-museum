@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mro-shell-v2';
+const CACHE_NAME = 'mro-shell-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,8 @@ const CORE_ASSETS = [
   './js/shell.js',
   './js/store.js',
   './js/ticket.js',
-  './js/toast.js'
+  './js/toast.js',
+  './js/tour.js'
 ];
 
 self.addEventListener('install', (event) => {

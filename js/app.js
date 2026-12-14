@@ -15,7 +15,8 @@ import { refreshHall, mountHall } from './home.js';
 import { mountExhibit, openExhibit } from './exhibit.js';
 import { closeModal } from './modal.js';
 import { applyTheme, initShell } from './shell.js';
-import { findExhibit, loadArchive, renderCounts, watchCrossTabSync } from './store.js';
+import { findExhibit, loadArchive, renderCounts, state, watchCrossTabSync } from './store.js';
+import { mountTour, openTour } from './tour.js';
 
 const VIEWS = ['hall', 'gallery', 'ceremony', 'archive'];
 const TITLES = {
@@ -141,6 +142,14 @@ initShell({
     if (readView() !== 'gallery') switchView('gallery', 'push', { scroll: false });
     const search = document.getElementById('gallery-search-input');
     if (search) search.focus();
+  },
+  onSwitchView(view) {
+    switchView(view, 'push');
+  },
+  onRandom() {
+    if (!state.exhibits.length) return;
+    const pick = state.exhibits[Math.floor(Math.random() * state.exhibits.length)];
+    showExhibit(pick.id);
   }
 });
 mountHall(showExhibit, {
@@ -153,6 +162,17 @@ mountGallery({
   onChanged() {
     refreshHall();
     refreshArchive();
+  },
+  onStartTour(ids) {
+    openTour(ids);
+  }
+});
+mountTour({
+  onChanged() {
+    refreshAllRooms();
+  },
+  onOpenDetail(id, options) {
+    showExhibit(id, options);
   }
 });
 

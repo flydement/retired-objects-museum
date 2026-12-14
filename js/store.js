@@ -16,7 +16,7 @@ export const state = {
 };
 
 function cloneDefaults() {
-  return Catalog.DEFAULT_EXHIBITS.map((item) => ({ ...item }));
+  return Catalog.DEFAULT_EXHIBITS.map((item) => ({ ...item, notes: [] }));
 }
 
 export function todayIsoDate() {
@@ -45,6 +45,16 @@ export function sanitizeExhibit(raw, fallbackSeq) {
   const validIllus = Catalog.ILLUSTRATIONS.some((i) => i.id === raw.illustrationId);
   const photoDataUrl =
     typeof raw.photoDataUrl === 'string' && raw.photoDataUrl.startsWith('data:image/') ? raw.photoDataUrl : null;
+  const notes = Array.isArray(raw.notes)
+    ? raw.notes
+        .filter((n) => n && typeof n.text === 'string' && n.text.trim())
+        .slice(0, 20)
+        .map((n, idx) => ({
+          id: typeof n.id === 'string' && n.id.trim() ? n.id.trim() : `note-${fallbackSeq}-${idx}`,
+          date: typeof n.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : todayIsoDate(),
+          text: n.text.trim().slice(0, 160)
+        }))
+    : [];
   return {
     id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `item-${Date.now()}-${fallbackSeq}`,
     catalogNo:
@@ -63,7 +73,8 @@ export function sanitizeExhibit(raw, fallbackSeq) {
     tributes: Math.max(0, parseInt(raw.tributes, 10) || 0),
     isBuiltIn: Boolean(raw.isBuiltIn),
     retiredAt:
-      typeof raw.retiredAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.retiredAt) ? raw.retiredAt : todayIsoDate()
+      typeof raw.retiredAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.retiredAt) ? raw.retiredAt : todayIsoDate(),
+    notes
   };
 }
 
@@ -93,7 +104,7 @@ function dedupeIds(exhibits) {
 
 function snapshotArchive() {
   return {
-    exhibits: state.exhibits.map((item) => ({ ...item })),
+    exhibits: state.exhibits.map((item) => ({ ...item, notes: Array.isArray(item.notes) ? item.notes.map((n) => ({ ...n })) : [] })),
     favorites: state.favorites.slice(),
     nextSequence: state.nextSequence
   };

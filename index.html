@@ -143,6 +143,14 @@
             <div class="toolbar-cluster">
               <button type="button" class="chip-toggle" id="favorites-only-btn" aria-pressed="false">只看心头</button>
               <button type="button" class="chip-toggle" id="gallery-batch-btn" aria-pressed="false">批量策展</button>
+              <button type="button" class="chip-toggle" id="gallery-tour-btn">静心漫游</button>
+              <label class="sort-label"><span class="sr-only">按馆藏来源筛选</span>
+                <select id="gallery-origin" class="sort-select" aria-label="按馆藏来源筛选">
+                  <option value="all">全部来源</option>
+                  <option value="custom">个人入馆</option>
+                  <option value="builtin">常设馆藏</option>
+                </select>
+              </label>
               <label class="sort-label"><span class="sr-only">按告别去向筛选</span>
                 <select id="gallery-dest" class="sort-select" aria-label="按告别去向筛选">
                   <option value="全部">全部去向</option>
@@ -346,6 +354,13 @@
             <p class="archive-fine"><button type="button" class="text-btn" data-switch-view="gallery">去策展厅翻页</button></p>
           </article>
         </div>
+        <article class="archive-card era-card">
+          <div class="era-card-head">
+            <h2 class="archive-card-title">年代跨度图谱</h2>
+            <p class="era-card-sub">每根横条代表一件旧物陪伴你的岁月区间，点一下可直达展签。</p>
+          </div>
+          <div id="era-chart" class="era-chart" aria-label="旧物服役年代跨度图谱"></div>
+        </article>
       </div>
     
         </div>
@@ -357,7 +372,7 @@
         <div>
           <p class="footer-motto">物尽其用，温柔道别</p>
           <p class="footer-visit" id="visit-note">欢迎走进这座馆。</p>
-          <p class="footer-keys">快捷键：<kbd>/</kbd> 搜索 · <kbd>←</kbd><kbd>→</kbd> 翻看展签 · <kbd>Esc</kbd> 关闭</p>
+          <p class="footer-keys">快捷键：<kbd>1</kbd>–<kbd>4</kbd> 切室 · <kbd>/</kbd> 搜索 · <kbd>R</kbd> 随机一件 · <kbd>←</kbd><kbd>→</kbd> 翻看展签 · <kbd>Esc</kbd> 关闭</p>
         </div>
         <p class="footer-en">Museum of Retired Objects<br />同一页里切换今日、策展厅、仪式与馆务</p>
       </div>
@@ -396,6 +411,15 @@
               </div>
               <div class="story-block"><h2 class="story-heading">高光瞬间</h2><p class="story-text" id="detail-highlight"></p></div>
               <div class="story-block"><h2 class="story-heading">退役感言</h2><blockquote class="eulogy-quote" id="detail-eulogy"></blockquote></div>
+              <div class="story-block detail-notes-block">
+                <h2 class="story-heading">后来想起 · 追记</h2>
+                <ul class="notes-list" id="detail-notes-list"></ul>
+                <form class="note-form" id="detail-note-form">
+                  <label for="detail-note-input" class="sr-only">写下一句追记</label>
+                  <input type="text" id="detail-note-input" class="field-input note-input" maxlength="160" placeholder="后来又想起一个小细节？记在这里…" autocomplete="off" />
+                  <button type="submit" class="btn btn-outline btn-sm">记下追记</button>
+                </form>
+              </div>
               <div class="detail-actions">
                 <button type="button" class="btn btn-outline tribute-btn" id="detail-tribute-btn"><span aria-hidden="true">❀</span><span>轻轻致敬</span><span class="catalog-no" id="detail-tribute-count">0</span></button>
                 <button type="button" class="btn btn-outline" id="detail-fav-btn" aria-pressed="false">收入心头</button>
@@ -467,6 +491,44 @@
           <div class="ticket-btn-group">
             <button type="button" class="btn btn-outline" data-close-modal>返回馆务</button>
             <button type="button" class="btn btn-cinnabar" id="btn-download-annual">保存或分享回顾卡</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="modal-backdrop" id="tour-modal" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
+      <div class="modal-dialog tour-dialog">
+        <div class="tour-progress" aria-hidden="true"><div class="tour-progress-fill" id="tour-progress-fill"></div></div>
+        <button type="button" class="modal-close" data-close-modal aria-label="退出静心漫游">×</button>
+        <div class="tour-top">
+          <span class="catalog-no" id="tour-meta">NO.001</span>
+          <span class="tour-pos" id="tour-pos">1 / 6</span>
+        </div>
+        <div class="tour-stage">
+          <div class="tour-visual" id="tour-visual"></div>
+          <div class="tour-copy">
+            <h2 class="tour-title" id="tour-title">展品名称</h2>
+            <p class="tour-years" id="tour-years"></p>
+            <p class="tour-highlight" id="tour-highlight"></p>
+            <blockquote class="tour-eulogy" id="tour-eulogy"></blockquote>
+          </div>
+        </div>
+        <div class="tour-controls">
+          <div class="tour-nav-group">
+            <button type="button" class="btn btn-outline btn-sm" id="tour-prev-btn">← 上一件</button>
+            <button type="button" class="btn btn-cinnabar btn-sm" id="tour-play-btn" aria-pressed="true">暂停</button>
+            <button type="button" class="btn btn-outline btn-sm" id="tour-next-btn">下一件 →</button>
+            <label class="tour-speed-wrap"><span class="sr-only">轮播节奏</span>
+              <select id="tour-speed" class="sort-select" aria-label="漫游节奏">
+                <option value="5000">5 秒 / 件</option>
+                <option value="7000" selected>7 秒 / 件</option>
+                <option value="12000">12 秒 / 件</option>
+              </select>
+            </label>
+          </div>
+          <div class="tour-action-group">
+            <button type="button" class="btn btn-outline btn-sm" id="tour-tribute-btn"><span aria-hidden="true">❀</span> <span id="tour-tribute-count">0</span></button>
+            <button type="button" class="btn btn-outline btn-sm" id="tour-fav-btn" aria-pressed="false">收入心头</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tour-detail-btn">看完整展签</button>
           </div>
         </div>
       </div>

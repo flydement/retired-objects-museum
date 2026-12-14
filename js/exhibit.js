@@ -1,6 +1,7 @@
 import { visualMarkup } from './cards.js';
+import { escapeHtml } from './html.js';
 import { bindModalDismiss, closeModal, openModal } from './modal.js';
-import { Catalog, commitArchive, findExhibit, isFavorite, state, toggleFavorite } from './store.js';
+import { Catalog, commitArchive, findExhibit, isFavorite, state, todayIsoDate, toggleFavorite } from './store.js';
 import { drawTicket, saveTicketPng } from './ticket.js';
 import { showToast } from './toast.js';
 
@@ -71,8 +72,28 @@ function renderSheet(exhibit) {
   document.getElementById('detail-delete-btn').hidden = false;
   document.getElementById('detail-delete-confirm-btn').hidden = true;
   document.getElementById('detail-delete-cancel-btn').hidden = true;
+  renderNotes(exhibit);
   syncFav(isFavorite(exhibit.id));
   syncDetailNav();
+}
+
+function renderNotes(exhibit) {
+  const listEl = document.getElementById('detail-notes-list');
+  if (!listEl) return;
+  const notes = Array.isArray(exhibit.notes) ? exhibit.notes : [];
+  if (!notes.length) {
+    listEl.innerHTML = '<li class="notes-empty">还没有追记。以后哪天突然想起一个小细节，可以随时补在这里。</li>';
+    return;
+  }
+  listEl.innerHTML = notes
+    .map(
+      (note) => `<li class="note-item">
+        <span class="note-date">${escapeHtml(note.date)}</span>
+        <p class="note-text">${escapeHtml(note.text)}</p>
+        <button type="button" class="note-del-btn" data-del-note="${escapeHtml(note.id)}" aria-label="删除这条追记">×</button>
+      </li>`
+    )
+    .join('');
 }
 
 function syncFav(on) {
@@ -290,6 +311,57 @@ export function mountExhibit(nextHooks) {
       button.disabled = false;
     }
   });
+
+  const noteForm = document.getElementById('detail-note-form');
+  const noteInput = document.getElementById('detail-note-input');
+  if (noteForm && noteInput) {
+    noteForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const current = findExhibit(currentId);
+      if (!current) return;
+      const text = noteInput.value.trim().slice(0, 160);
+      if (!text) {
+        noteInput.focus();
+        return;
+      }
+      const existing = Array.isArray(current.notes) ? current.notes : [];
+      if (existing.length >= 20) {
+        showToast('单件旧物最多保留 20 条追记。');
+        return;
+      }
+      const saved = commitArchive(() => {
+        if (!Array.isArray(current.notes)) current.notes = [];
+        current.notes.push({
+          id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          date: todayIsoDate(),
+          text
+        });
+      });
+      if (!saved) return;
+      noteInput.value = '';
+      renderNotes(current);
+      showToast('已记下一句追记。');
+      hooks.onChanged();
+    });
+  }
+
+  const notesList = document.getElementById('detail-notes-list');
+  if (notesList) {
+    notesList.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-del-note]');
+      if (!btn) return;
+      const current = findExhibit(currentId);
+      if (!current || !Array.isArray(current.notes)) return;
+      const noteId = btn.dataset.delNote;
+      const saved = commitArchive(() => {
+        current.notes = current.notes.filter((n) => n.id !== noteId);
+      });
+      if (!saved) return;
+      renderNotes(current);
+      showToast('已删除这条追记。');
+      hooks.onChanged();
+    });
+  }
 
   document.getElementById('detail-edit-btn').addEventListener('click', () => {
     const id = currentId;

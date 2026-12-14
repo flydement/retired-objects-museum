@@ -89,12 +89,24 @@ export function initShell(hooks = {}) {
       if (open) closeModal(open);
       return;
     }
-    if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (document.querySelector('.modal-backdrop.is-open')) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (document.querySelector('.modal-backdrop.is-open')) return;
+    if (event.key === '/') {
       event.preventDefault();
       if (hooks.onSearch) hooks.onSearch();
+      return;
+    }
+    const viewKeys = { '1': 'hall', '2': 'gallery', '3': 'ceremony', '4': 'archive' };
+    if (viewKeys[event.key] && hooks.onSwitchView) {
+      event.preventDefault();
+      hooks.onSwitchView(viewKeys[event.key]);
+      return;
+    }
+    if ((event.key === 'r' || event.key === 'R') && hooks.onRandom) {
+      event.preventDefault();
+      hooks.onRandom();
     }
   });
 }

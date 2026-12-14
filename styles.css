@@ -2979,5 +2979,333 @@ html[data-theme="night"] .card-select-mark {
   border-radius: 6px;
 }
 
+/* Exhibit follow-up notes (追记) ----------------------------------------- */
+.detail-notes-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
+
+.notes-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.notes-empty {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.note-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+
+.note-date {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  padding-top: 2px;
+  white-space: nowrap;
+}
+
+.note-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.note-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: color var(--ease), background var(--ease);
+}
+
+.note-del-btn:hover {
+  color: var(--cinnabar);
+  background: var(--paper);
+}
+
+.note-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.note-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+}
+
+/* Archive Era Chronology Chart (年代跨度图谱) ----------------------------- */
+.era-card {
+  margin-top: 22px;
+}
+
+.era-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+}
+
+.era-card-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.era-empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.era-ruler {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  padding: 0 92px 8px 148px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+
+.era-list {
+  display: grid;
+  gap: 6px;
+}
+
+.era-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 84px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+}
+
+.era-row:hover,
+.era-row:focus-visible {
+  background: var(--paper-2);
+  border-color: var(--line);
+}
+
+.era-name {
+  font-size: 0.85rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.era-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.era-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--pine);
+  opacity: 0.85;
+}
+
+.era-bar[data-category="数码"] { background: #4a6b82; }
+.era-bar[data-category="衣物"] { background: #8f6b58; }
+.era-bar[data-category="纸墨"] { background: #6b6e58; }
+.era-bar[data-category="纪念"] { background: var(--cinnabar); }
+.era-bar[data-category="厨具"] { background: #9b7a4a; }
+.era-bar[data-category="玩具"] { background: #7b668a; }
+.era-bar[data-category="出行"] { background: #3f6d6c; }
+.era-bar[data-category="运动"] { background: #4f7856; }
+
+.era-span {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .era-ruler {
+    padding: 0 0 6px 0;
+  }
+  .era-row {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 4px 10px;
+  }
+  .era-track {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Guided Exhibition Tour Modal (静心漫游) --------------------------------- */
+.tour-dialog {
+  width: min(860px, 100%);
+  padding: 28px 30px 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+.tour-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--line);
+}
+
+.tour-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--cinnabar);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 36px;
+  margin-bottom: 18px;
+}
+
+.tour-pos {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.tour-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) 1fr;
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.tour-visual {
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 16px;
+}
+
+.tour-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.tour-visual svg {
+  width: 78%;
+  height: 78%;
+}
+
+.tour-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+
+.tour-years {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 0 0 14px;
+}
+
+.tour-highlight {
+  margin: 0 0 14px;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.tour-eulogy {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--cinnabar);
+  background: var(--paper-2);
+  border-radius: 0 10px 10px 0;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.tour-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.tour-nav-group,
+.tour-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .tour-dialog {
+    padding: 22px 18px 18px;
+  }
+  .tour-stage {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
 
 

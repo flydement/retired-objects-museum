@@ -162,6 +162,10 @@ function exportMarkdown() {
     lines.push(`- **高光瞬间**：${item.highlight}`);
     lines.push('');
     lines.push(`> ${item.eulogy}`);
+    if (Array.isArray(item.notes) && item.notes.length) {
+      lines.push('');
+      item.notes.forEach((n) => lines.push(`- 追记（${n.date}）：${n.text}`));
+    }
     lines.push('');
   });
 
@@ -346,9 +350,42 @@ function armImport() {
   return true;
 }
 
+function renderEraChart() {
+  const host = document.getElementById('era-chart');
+  if (!host) return;
+  if (!state.exhibits.length) {
+    host.innerHTML = '<p class="era-empty">馆里还没有旧物，办完第一件退役后这里会铺开时间长河。</p>';
+    return;
+  }
+  const items = state.exhibits
+    .slice()
+    .sort((a, b) => a.startYear - b.startYear || a.endYear - b.endYear);
+  const minYear = Math.min(...items.map((item) => Number(item.startYear)));
+  const maxYear = Math.max(...items.map((item) => Number(item.endYear)));
+  const span = Math.max(1, maxYear - minYear + 1);
+  const midYear = Math.round((minYear + maxYear) / 2);
+
+  const ruler = `<div class="era-ruler" aria-hidden="true"><span>${minYear}</span><span>${midYear}</span><span>${maxYear}</span></div>`;
+  const rows = items
+    .map((item) => {
+      const start = Number(item.startYear);
+      const end = Number(item.endYear);
+      const left = ((start - minYear) / span) * 100;
+      const width = Math.max(4, ((end - start + 1) / span) * 100);
+      return `<button type="button" class="era-row" data-open-exhibit="${escapeHtml(item.id)}" title="查看 ${escapeHtml(item.name)}（${start}—${end}）">
+        <span class="era-name">${escapeHtml(item.name)}</span>
+        <span class="era-track"><span class="era-bar" data-category="${escapeHtml(item.category)}" style="left:${left.toFixed(2)}%;width:${Math.min(100 - left, width).toFixed(2)}%"></span></span>
+        <span class="era-span">${start}—${end}</span>
+      </button>`;
+    })
+    .join('');
+  host.innerHTML = `${ruler}<div class="era-list">${rows}</div>`;
+}
+
 export function refreshArchive() {
   renderCounts();
   renderInsights();
+  renderEraChart();
   renderSummary();
 }
 
